@@ -1,5 +1,6 @@
 package org.mockbukkit.mockbukkit.persistence;
 
+import net.kyori.adventure.key.Key;
 import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.PersistentDataAdapterContext;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -186,6 +187,13 @@ public class PersistentDataContainerMock implements PersistentDataContainer
 			mock.map.put(NamespacedKey.fromString(entry.getKey()), entry.getValue());
 		}
 		return mock;
+	}
+
+	@Override
+	public @Nullable PersistentDataType<?, ?> getPrimitiveStorageType(@NotNull Key key)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
 	}
 
 }
