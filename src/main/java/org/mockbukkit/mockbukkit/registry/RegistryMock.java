@@ -56,6 +56,8 @@ import org.mockbukkit.mockbukkit.sound.JukeboxSongMock;
 import org.mockbukkit.mockbukkit.sound.MusicInstrumentMock;
 import org.mockbukkit.mockbukkit.sound.SoundMock;
 import org.mockbukkit.mockbukkit.util.ResourceLoader;
+import org.mockbukkit.mockbukkit.world.TimelineMock;
+import org.mockbukkit.mockbukkit.world.WorldClockMock;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -130,6 +132,8 @@ public class RegistryMock<T extends Keyed> implements Registry<T>
 		factoryMap.put(RegistryKey.POINT_OF_INTEREST_TYPE, PoiTypeMock::from);
 		factoryMap.put(RegistryKey.ZOMBIE_NAUTILUS_VARIANT, ZombieNautilusMock.VariantMock::from);
 		factoryMap.put(RegistryKey.SULFUR_CUBE_ARCHETYPE, SulfurCubeMock.ArchetypeMock::from);
+		factoryMap.put(RegistryKey.WORLD_CLOCK, WorldClockMock::from);
+		factoryMap.put(RegistryKey.TIMELINE, TimelineMock::from);
 		// Remove the EntityTypeMock mapping as it's an enum
 		factoryMap.remove(RegistryKey.ENTITY_TYPE);
 
