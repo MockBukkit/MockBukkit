@@ -31,6 +31,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -83,6 +84,33 @@ class LivingEntityMockTest
 	{
 		livingEntity.setJumping(true);
 		assertTrue(livingEntity.isJumping());
+	}
+
+	@Test
+	void testRemoveWhenFarAwayDefault()
+	{
+		assertTrue(livingEntity.getRemoveWhenFarAway());
+		assertFalse(server.addPlayer().getRemoveWhenFarAway());
+	}
+
+	@Test
+	void testSetRemoveWhenFarAway()
+	{
+		livingEntity.setRemoveWhenFarAway(false);
+		assertFalse(livingEntity.getRemoveWhenFarAway());
+		assertTrue(livingEntity.isPersistenceRequired());
+
+		livingEntity.setRemoveWhenFarAway(true);
+		assertTrue(livingEntity.getRemoveWhenFarAway());
+		assertFalse(livingEntity.isPersistenceRequired());
+	}
+
+	@Test
+	void testSetRemoveWhenFarAwayNotMob()
+	{
+		PlayerMock player = server.addPlayer();
+		player.setRemoveWhenFarAway(true);
+		assertFalse(player.getRemoveWhenFarAway());
 	}
 
 	@Test
@@ -169,15 +197,25 @@ class LivingEntityMockTest
 	}
 
 	@Test
-	void testSetLeashHolder_NonMobAsHolder()
+	void testSetLeashHolder_PlayerHolder()
+	{
+		PlayerMock player = server.addPlayer();
+
+		assertTrue(livingEntity.setLeashHolder(player));
+		assertTrue(livingEntity.isLeashed());
+		assertEquals(player, livingEntity.getLeashHolder());
+	}
+
+	@Test
+	void testSetLeashHolder_NonMobHolder_IsLeashed()
 	{
 		WorldMock world = new WorldMock();
-		// ArmorStand is not a Mob
+		// ArmorStand is not a Mob, but any entity can hold a leash (Paper Leashable)
 		Entity armorStand = world.spawnEntity(new Location(world, 0, 0, 0), EntityType.ARMOR_STAND);
 
 		assertTrue(livingEntity.setLeashHolder(armorStand));
-		// Even though setLeashHolder returns true, isLeashed() returns false for non-Mob holders
-		assertFalse(livingEntity.isLeashed());
+		assertTrue(livingEntity.isLeashed());
+		assertEquals(armorStand, livingEntity.getLeashHolder());
 	}
 
 	@Test
@@ -481,6 +519,21 @@ class LivingEntityMockTest
 	}
 
 	@Test
+	void launchProjectile_AddedToTheWorldWithItsShooter()
+	{
+		WorldMock world = server.addSimpleWorld("world");
+		Location location = livingEntity.getLocation();
+		location.setWorld(world);
+		livingEntity.setLocation(location);
+
+		Snowball snowball = livingEntity.launchProjectile(Snowball.class);
+
+		assertTrue(world.getEntities().contains(snowball));
+		assertEquals(livingEntity, snowball.getShooter());
+		server.getPluginManager().assertEventFired(ProjectileLaunchEvent.class, event -> event.getEntity() == snowball);
+	}
+
+	@Test
 	void launchProjectile_GivenProjectileAndVelocityAsArgument()
 	{
 		@NotNull WorldMock world = server.addSimpleWorld("world");
@@ -637,7 +690,16 @@ class LivingEntityMockTest
 	@Test
 	void getAttribute_WhenAttributeIsNotPresent()
 	{
-		assertNull(this.livingEntity.getAttribute(Attribute.ARMOR));
+		assertNull(this.livingEntity.getAttribute(Attribute.FLYING_SPEED));
+	}
+
+	@Test
+	void getAttribute_ArmorAndToughness_PresentByDefault()
+	{
+		assertNotNull(this.livingEntity.getAttribute(Attribute.ARMOR));
+		assertEquals(0, this.livingEntity.getAttribute(Attribute.ARMOR).getValue());
+		assertNotNull(this.livingEntity.getAttribute(Attribute.ARMOR_TOUGHNESS));
+		assertEquals(0, this.livingEntity.getAttribute(Attribute.ARMOR_TOUGHNESS).getValue());
 	}
 
 	@Test

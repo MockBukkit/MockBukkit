@@ -17,7 +17,10 @@ import io.papermc.paper.math.Position;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.bossbar.BossBarImplementation;
 import net.kyori.adventure.chat.SignedMessage;
+import net.kyori.adventure.identity.Identity;
 import net.kyori.adventure.key.Key;
+import net.kyori.adventure.pointer.Pointers;
+import net.kyori.adventure.pointer.PointersSupplier;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -168,6 +171,12 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 {
 
 	private static final Component DEFAULT_KICK_COMPONENT = Component.text("You are not whitelisted on this server!");
+	private static final PointersSupplier<PlayerMock> POINTERS_SUPPLIER = PointersSupplier.<PlayerMock>builder()
+			.parent(EntityMock.POINTERS_SUPPLIER)
+			.resolving(Identity.NAME, PlayerMock::getName)
+			.resolving(Identity.DISPLAY_NAME, PlayerMock::displayName)
+			.resolving(Identity.LOCALE, PlayerMock::locale)
+			.build();
 
 	private @NotNull GameMode previousGamemode = super.getGameMode();
 	private @Nullable WeatherType playerWeather = null;
@@ -1283,8 +1292,7 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 	@Override
 	public void playSound(@NotNull Entity entity, @NotNull String sound, float volume, float pitch)
 	{
-		// TODO Auto-generated method stub
-		throw new UnimplementedOperationException();
+		playSound(entity, sound, SoundCategory.MASTER, volume, pitch);
 	}
 
 	@Override
@@ -1299,15 +1307,19 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 	@Override
 	public void playSound(@NotNull Entity entity, @NotNull String sound, @NotNull SoundCategory category, float volume, float pitch, long seed)
 	{
-		// TODO Auto-generated method stub
-		throw new UnimplementedOperationException();
+		Preconditions.checkNotNull(entity, "Entity cannot be null");
+		Preconditions.checkNotNull(sound, "Sound cannot be null");
+		Preconditions.checkNotNull(category, "Category cannot be null");
+		heardSounds.add(new AudioExperience(sound, category, entity.getLocation(), volume, pitch, seed));
 	}
 
 	@Override
 	public void playSound(@NotNull Entity entity, @NotNull Sound sound, @NotNull SoundCategory category, float volume, float pitch, long seed)
 	{
-		// TODO Auto-generated method stub
-		throw new UnimplementedOperationException();
+		Preconditions.checkNotNull(entity, "Entity cannot be null");
+		Preconditions.checkNotNull(sound, "Sound cannot be null");
+		Preconditions.checkNotNull(category, "Category cannot be null");
+		heardSounds.add(new AudioExperience(sound, category, entity.getLocation(), volume, pitch, seed));
 	}
 
 	@Override
@@ -1336,10 +1348,7 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 	@Override
 	public void playSound(@NotNull Entity entity, @NotNull Sound sound, @NotNull SoundCategory category, float volume, float pitch)
 	{
-		Preconditions.checkNotNull(entity, "Entity cannot be null");
-		Preconditions.checkNotNull(sound, "Sound cannot be null");
-		Preconditions.checkNotNull(category, "Category cannot be null");
-		heardSounds.add(new AudioExperience(sound, category, entity.getLocation(), volume, pitch));
+		playSound(entity, sound, category, volume, pitch, ThreadLocalRandom.current().nextLong());
 	}
 
 	@Override
@@ -1377,8 +1386,7 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 	@Override
 	public void playSound(@NotNull Entity entity, @NotNull String sound, @NotNull SoundCategory category, float volume, float pitch)
 	{
-		// TODO Auto-generated method stub
-		throw new UnimplementedOperationException();
+		playSound(entity, sound, category, volume, pitch, ThreadLocalRandom.current().nextLong());
 	}
 
 	@Override
@@ -3315,6 +3323,12 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 	public PlayerGameConnection getConnection()
 	{
 		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public @NotNull Pointers pointers()
+	{
+		return POINTERS_SUPPLIER.view(this);
 	}
 
 	@Override

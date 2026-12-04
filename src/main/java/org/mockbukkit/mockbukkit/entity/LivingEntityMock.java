@@ -162,6 +162,9 @@ public abstract class LivingEntityMock extends EntityMock implements LivingEntit
 		attributes.put(Attribute.MAX_HEALTH, new AttributeInstanceMock(Attribute.MAX_HEALTH, maxHealth));
 		double movementSpeed = AttributesMock.getDefaultValue(Attribute.MOVEMENT_SPEED);
 		attributes.put(Attribute.MOVEMENT_SPEED, new AttributeInstanceMock(Attribute.MOVEMENT_SPEED, movementSpeed));
+		// Like every living entity of the game, it has an armor and an armor toughness
+		registerAttribute(Attribute.ARMOR);
+		registerAttribute(Attribute.ARMOR_TOUGHNESS);
 		resetMaxHealth();
 		setHealth(maxHealth);
 	}
@@ -343,6 +346,7 @@ public abstract class LivingEntityMock extends EntityMock implements LivingEntit
 		Location spawnLocation = getEyeLocation().subtract(0, 0.10000000149011612D, 0);
 		T entity = world.createEntity(spawnLocation, projectile);
 		Preconditions.checkNotNull(entity, "Projectile (%s) not supported", projectile.getName());
+		entity.setShooter(this);
 
 		if (velocity != null)
 		{
@@ -354,6 +358,8 @@ public abstract class LivingEntityMock extends EntityMock implements LivingEntit
 			function.accept(entity);
 		}
 
+		// As Paper: the projectile is added to the world, which calls the ProjectileLaunchEvent
+		world.addEntity(entity);
 		return entity;
 	}
 
@@ -859,15 +865,17 @@ public abstract class LivingEntityMock extends EntityMock implements LivingEntit
 	@Override
 	public boolean getRemoveWhenFarAway()
 	{
-		// TODO Auto-generated method stub
-		throw new UnimplementedOperationException();
+		// As Paper: the inverse of the mob's persistence, never removed if not a mob
+		return this instanceof MobMock mob && !mob.isPersistenceRequired();
 	}
 
 	@Override
 	public void setRemoveWhenFarAway(boolean remove)
 	{
-		// TODO Auto-generated method stub
-		throw new UnimplementedOperationException();
+		if (this instanceof MobMock mob)
+		{
+			mob.setPersistenceRequired(!remove);
+		}
 	}
 
 	@Nullable
@@ -904,7 +912,7 @@ public abstract class LivingEntityMock extends EntityMock implements LivingEntit
 	@Override
 	public boolean isLeashed()
 	{
-		return this.leashHolder instanceof Mob;
+		return this.leashHolder != null;
 	}
 
 	@Override
