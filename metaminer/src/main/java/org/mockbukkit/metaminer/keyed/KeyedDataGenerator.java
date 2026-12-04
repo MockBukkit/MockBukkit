@@ -7,6 +7,7 @@ import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.entity.poi.PoiType;
+import io.papermc.paper.world.Timeline;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import org.bukkit.GameRule;
 import org.bukkit.Keyed;
@@ -95,6 +96,10 @@ public class KeyedDataGenerator implements DataGenerator
 		{
 			JsonArray states = getBlockStatesForPoiType(poiType);
 			jsonObject.add("matchingStates", states);
+		}
+		if (keyed instanceof Timeline timeline)
+		{
+			timeline.periodTicks().ifPresent(period -> jsonObject.addProperty("periodTicks", period));
 		}
 	}
 

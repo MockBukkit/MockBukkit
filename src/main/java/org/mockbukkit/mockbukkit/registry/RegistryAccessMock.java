@@ -136,7 +136,9 @@ public class RegistryAccessMock implements RegistryAccess
 				RegistryKey.MEMORY_MODULE_TYPE,
 				RegistryKey.GAME_RULE,
 				RegistryKey.ZOMBIE_NAUTILUS_VARIANT,
-				RegistryKey.SULFUR_CUBE_ARCHETYPE
+				RegistryKey.SULFUR_CUBE_ARCHETYPE,
+				RegistryKey.WORLD_CLOCK,
+				RegistryKey.TIMELINE
 		);
 	}
 

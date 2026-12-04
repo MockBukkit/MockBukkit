@@ -9,6 +9,8 @@ import io.papermc.paper.event.world.WorldGameRuleChangeEvent;
 import io.papermc.paper.math.Position;
 import io.papermc.paper.raytracing.PositionedRayTraceConfigurationBuilder;
 import io.papermc.paper.world.MoonPhase;
+import io.papermc.paper.world.WorldClock;
+import io.papermc.paper.world.WorldClocks;
 import io.papermc.paper.world.chunk.ChunkGenerationState;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
@@ -115,6 +117,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
@@ -1156,12 +1159,25 @@ public class WorldMock implements World
 	@Override
 	public void setFullTime(long time)
 	{
-		TimeSkipEvent event = new TimeSkipEvent(this, TimeSkipEvent.SkipReason.CUSTOM, time - this.getFullTime());
+		// shortcut: clock-less worlds (nether) fall back to the overworld clock instead of throwing like Paper, to keep the single shared fullTime
+		WorldClock clock = Objects.requireNonNullElse(this.getDefaultClock(), WorldClocks.OVERWORLD);
+		TimeSkipEvent event = new TimeSkipEvent(this, clock, TimeSkipEvent.SkipReason.CUSTOM, time - this.getFullTime());
 		this.server.getPluginManager().callEvent(event);
 		if (!event.isCancelled())
 		{
 			this.fullTime += event.getSkipAmount();
 		}
+	}
+
+	@Override
+	public @Nullable WorldClock getDefaultClock()
+	{
+		return switch (this.getEnvironment())
+		{
+			case NORMAL -> WorldClocks.OVERWORLD;
+			case THE_END -> WorldClocks.THE_END;
+			default -> null;
+		};
 	}
 
 	@Override
@@ -2976,6 +2992,48 @@ public class WorldMock implements World
 		{
 			return (MODERN) newValue;
 		}
+	}
+
+	@Override
+	public long getFullTime(@NotNull WorldClock clock)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public void setFullTime(@NotNull WorldClock clock, long time)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public boolean isClockPaused(@NotNull WorldClock clock)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public void setClockPaused(@NotNull WorldClock clock, boolean paused)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public float getClockRate(@NotNull WorldClock clock)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public void setClockRate(@NotNull WorldClock clock, float rate)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
 	}
 
 }
