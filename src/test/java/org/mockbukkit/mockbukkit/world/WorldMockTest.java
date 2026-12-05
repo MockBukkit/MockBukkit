@@ -728,6 +728,16 @@ class WorldMockTest
 	}
 
 	@Test
+	void getTime_GivenWorldWithoutClock_ReturnsZero()
+	{
+		WorldMock world = new WorldMock();
+		world.setTime(6000L);
+		world.setEnvironment(World.Environment.NETHER);
+		assertEquals(0L, world.getFullTime());
+		assertEquals(0L, world.getTime());
+	}
+
+	@Test
 	void getDefaultClock_GivenOverworld()
 	{
 		WorldMock world = new WorldMock();

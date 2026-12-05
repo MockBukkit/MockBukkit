@@ -1153,7 +1153,7 @@ public class WorldMock implements World
 	@Override
 	public long getFullTime()
 	{
-		return this.fullTime;
+		return this.getDefaultClock() == null ? 0L : this.fullTime;
 	}
 
 	@Override
