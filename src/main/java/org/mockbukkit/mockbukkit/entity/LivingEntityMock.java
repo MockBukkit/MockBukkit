@@ -3,6 +3,7 @@ package org.mockbukkit.mockbukkit.entity;
 import com.destroystokyo.paper.block.TargetBlockInfo;
 import com.destroystokyo.paper.entity.TargetEntityInfo;
 import com.google.common.base.Preconditions;
+import io.papermc.paper.datacomponent.item.SwingAnimation;
 import io.papermc.paper.world.damagesource.CombatTracker;
 import lombok.Getter;
 import lombok.Setter;
@@ -1492,6 +1493,13 @@ public abstract class LivingEntityMock extends EntityMock implements LivingEntit
 	public void setLastClimbableLocation(@Nullable Location lastClimbableLocation)
 	{
 		this.lastClimbableLocation = lastClimbableLocation;
+	}
+
+	@Override
+	public void swingHand(@NotNull EquipmentSlot hand, @NotNull SwingAnimation swingAnimation)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
 	}
 
 }

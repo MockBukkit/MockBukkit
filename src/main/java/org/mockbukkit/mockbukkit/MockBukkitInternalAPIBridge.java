@@ -26,6 +26,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.damage.DamageEffect;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
+import org.bukkit.enchantments.EnchantmentOffer;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
@@ -265,6 +266,13 @@ public class MockBukkitInternalAPIBridge implements InternalAPIBridge
 	private static <T extends Keyed & Translatable> String formatTranslatable(String prefix, T translatable)
 	{
 		return String.format("%s.%s.%s", prefix, translatable.key().namespace(), translatable.key().value());
+	}
+
+	@Override
+	public @Nullable EnchantmentOffer[] rollEnchantmentOffers(ItemStack targetStack, int seed, int bookshelfCount, int offerAmount)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
 	}
 
 }
