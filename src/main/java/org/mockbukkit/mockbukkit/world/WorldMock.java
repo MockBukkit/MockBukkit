@@ -117,7 +117,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
@@ -1159,8 +1159,8 @@ public class WorldMock implements World
 	@Override
 	public void setFullTime(long time)
 	{
-		// shortcut: clock-less worlds (nether) fall back to the overworld clock instead of throwing like Paper, to keep the single shared fullTime
-		WorldClock clock = Objects.requireNonNullElse(this.getDefaultClock(), WorldClocks.OVERWORLD);
+		WorldClock clock = Optional.ofNullable(this.getDefaultClock())
+				.orElseThrow(() -> new IllegalArgumentException("Cannot set time in world without world clock"));
 		TimeSkipEvent event = new TimeSkipEvent(this, clock, TimeSkipEvent.SkipReason.CUSTOM, time - this.getFullTime());
 		this.server.getPluginManager().callEvent(event);
 		if (!event.isCancelled())

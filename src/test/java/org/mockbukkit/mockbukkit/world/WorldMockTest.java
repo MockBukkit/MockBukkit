@@ -719,6 +719,15 @@ class WorldMockTest
 	}
 
 	@Test
+	void setTime_GivenWorldWithoutClock_Throws()
+	{
+		WorldMock world = new WorldMock();
+		world.setEnvironment(World.Environment.NETHER);
+		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> world.setTime(1000L));
+		assertEquals("Cannot set time in world without world clock", exception.getMessage());
+	}
+
+	@Test
 	void getDefaultClock_GivenOverworld()
 	{
 		WorldMock world = new WorldMock();
