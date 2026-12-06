@@ -7,6 +7,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.BlockState;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
@@ -668,6 +669,10 @@ public class InventoryMock implements Inventory
 		if (getHolder() instanceof EntityMock entity)
 		{
 			return entity.getLocation();
+		}
+		if (getHolder() instanceof BlockState state)
+		{
+			return state.getLocation();
 		}
 
 		var worlds = Bukkit.getWorlds();
