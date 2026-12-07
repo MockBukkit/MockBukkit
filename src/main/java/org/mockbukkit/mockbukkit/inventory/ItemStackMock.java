@@ -304,8 +304,10 @@ public class ItemStackMock extends ItemStack
 	private @NotNull Component itemName(@NotNull ItemMeta meta)
 	{
 		String translationKey = this.type.translationKey();
-		if (meta instanceof SkullMeta skull && this.type.asMaterial() == Material.PLAYER_HEAD && skull.getPlayerProfile() != null
-				&& skull.getPlayerProfile().getName() != null)
+		if (meta instanceof SkullMeta skull 
+				&& skull.getPlayerProfile() != null
+				&& skull.getPlayerProfile().getName() != null 
+				&& this.type == ItemType.PLAYER_HEAD)
 		{
 			return Component.translatable(translationKey + ".named", Component.text(skull.getPlayerProfile().getName()));
 		}
