@@ -293,7 +293,7 @@ public class ItemStackMock extends ItemStack
 		{
 			return Objects.requireNonNull(meta.customName());
 		}
-		if (meta instanceof BookMeta book && this.type.asMaterial() == Material.WRITTEN_BOOK && book.hasTitle()
+		if (meta instanceof BookMeta book && book.hasTitle() && this.type == ItemType.WRITTEN_BOOK
 				&& !Objects.requireNonNull(book.getTitle()).isBlank())
 		{
 			return Component.text(book.getTitle());
