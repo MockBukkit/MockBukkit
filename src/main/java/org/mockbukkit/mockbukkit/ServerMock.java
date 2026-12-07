@@ -75,6 +75,7 @@ import org.bukkit.event.server.MapInitializeEvent;
 import org.bukkit.event.server.ServerLoadEvent;
 import org.bukkit.event.world.WorldUnloadEvent;
 import org.bukkit.generator.ChunkGenerator.ChunkData;
+import org.bukkit.generator.structure.Structure;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemCraftResult;
 import org.bukkit.inventory.ItemFactory;
@@ -2935,6 +2936,13 @@ public class ServerMock extends Server.Spigot implements Server
 	public @NotNull ServerConfiguration getServerConfiguration()
 	{
 		return this.serverConfiguration;
+	}
+
+	@Override
+	public @Nullable ItemStack createExplorerMap(@NotNull World world, @NotNull Location location, @NotNull Structure structure, @NotNull MapCursor.Type mapIcon, int radius, boolean findUnexplored)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
 	}
 
 }

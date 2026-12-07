@@ -770,4 +770,11 @@ public abstract class HumanEntityMock extends LivingEntityMock implements HumanE
 		});
 	}
 
+	@Override
+	public boolean canCriticalAttack(@NotNull Entity entity)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
 }
