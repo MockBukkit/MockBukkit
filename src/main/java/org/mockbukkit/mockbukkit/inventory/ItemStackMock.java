@@ -283,31 +283,46 @@ public class ItemStackMock extends ItemStack
 			return Component.empty();
 		}
 		// As Paper: the hover name in the colour of the rarity, in italics when it is a custom name
-		Component name = Component.empty().append(hoverName(meta)).color(rarity(meta).color());
+		Component name = Component.empty().append(hoverName(this.type, meta)).color(rarity(this.type, meta).color());
 		return meta.hasCustomName() ? name.decorate(TextDecoration.ITALIC) : name;
 	}
 
-	private @NotNull Component hoverName(@NotNull ItemMeta meta)
+	/**
+	 * Gets the name shown when hovering an item: its custom name, the title of a written book, or else its item name.
+	 *
+	 * @param type The type of the item.
+	 * @param meta The meta of the item.
+	 * @return The hover name of the item.
+	 */
+	static @NotNull Component hoverName(@NotNull ItemType type, @NotNull ItemMeta meta)
 	{
 		if (meta.hasCustomName())
 		{
 			return Objects.requireNonNull(meta.customName());
 		}
-		if (meta instanceof BookMeta book && book.hasTitle() && this.type == ItemType.WRITTEN_BOOK
+		if (meta instanceof BookMeta book && type == ItemType.WRITTEN_BOOK && book.hasTitle()
 				&& !Objects.requireNonNull(book.getTitle()).isBlank())
 		{
 			return Component.text(book.getTitle());
 		}
-		return itemName(meta);
+		return itemName(type, meta);
 	}
 
-	private @NotNull Component itemName(@NotNull ItemMeta meta)
+	/**
+	 * Gets the item name of an item: a player head named after its owner, a potion after its effect, or else the
+	 * item name of its meta or the translation of its type.
+	 *
+	 * @param type The type of the item.
+	 * @param meta The meta of the item.
+	 * @return The item name of the item.
+	 */
+	static @NotNull Component itemName(@NotNull ItemType type, @NotNull ItemMeta meta)
 	{
-		String translationKey = this.type.translationKey();
-		if (meta instanceof SkullMeta skull 
+		String translationKey = type.translationKey();
+		if (meta instanceof SkullMeta skull
 				&& skull.getPlayerProfile() != null
-				&& skull.getPlayerProfile().getName() != null 
-				&& this.type == ItemType.PLAYER_HEAD)
+				&& skull.getPlayerProfile().getName() != null
+				&& type == ItemType.PLAYER_HEAD)
 		{
 			return Component.translatable(translationKey + ".named", Component.text(skull.getPlayerProfile().getName()));
 		}
@@ -318,7 +333,14 @@ public class ItemStackMock extends ItemStack
 		return meta.hasItemName() ? meta.itemName() : Component.translatable(translationKey);
 	}
 
-	private static @NotNull String potionName(@NotNull PotionMeta potion)
+	/**
+	 * Gets the name of the effect of a potion, as used in its translation key: its custom potion name, the name of its
+	 * base type without the long or strong variant, or {@code empty} without a base type.
+	 *
+	 * @param potion The meta of the potion.
+	 * @return The name of the effect of the potion.
+	 */
+	static @NotNull String potionName(@NotNull PotionMeta potion)
 	{
 		if (potion.hasCustomPotionName())
 		{
@@ -333,17 +355,18 @@ public class ItemStackMock extends ItemStack
 		return type.getKey().getKey().replaceFirst("^(long|strong)_", "");
 	}
 
-	private @NotNull ItemRarity rarity(@NotNull ItemMeta meta)
+	/**
+	 * Gets the rarity of an item: the rarity of its meta or else of its type, raised when the item is enchanted.
+	 *
+	 * @param type The type of the item.
+	 * @param meta The meta of the item.
+	 * @return The rarity of the item.
+	 */
+	static @NotNull ItemRarity rarity(@NotNull ItemType type, @NotNull ItemMeta meta)
 	{
-		ItemRarity rarity;
-		if (meta.hasRarity())
-		{
-			rarity = meta.getRarity();
-		}
-		else
-		{
-			rarity = Objects.requireNonNullElse(this.type.getItemRarity(), ItemRarity.COMMON);
-		}
+		ItemRarity rarity = meta.hasRarity()
+				? meta.getRarity()
+				: Objects.requireNonNullElse(type.getItemRarity(), ItemRarity.COMMON);
 		if (!meta.hasEnchants())
 		{
 			return rarity;

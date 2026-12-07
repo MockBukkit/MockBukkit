@@ -16,6 +16,7 @@ import org.bukkit.Registry;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemRarity;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.ItemType;
 import org.bukkit.inventory.meta.BlockDataMeta;
 import org.bukkit.inventory.meta.BookMeta;
 import org.bukkit.inventory.meta.Damageable;
@@ -1005,6 +1006,182 @@ class ItemStackMockTest
 			assertEquals(Component.empty(), ItemStack.empty().effectiveName());
 			assertEquals(Component.empty(), new ItemStack(Material.AIR).effectiveName());
 			assertEquals(Component.empty(), new ItemStackMock(Material.WATER).effectiveName());
+		}
+
+	}
+
+	@Nested
+	class HoverNameTests
+	{
+
+		@Test
+		void returnsCustomNameWhenPresent()
+		{
+			ItemMeta meta = new ItemStack(Material.DIAMOND_SWORD).getItemMeta();
+			meta.customName(Component.text("Excalibur"));
+
+			assertEquals(Component.text("Excalibur"), ItemStackMock.hoverName(ItemType.DIAMOND_SWORD, meta));
+		}
+
+		@Test
+		void returnsBookTitleForWrittenBookWithNonBlankTitle()
+		{
+			BookMeta meta = (BookMeta) new ItemStack(Material.WRITTEN_BOOK).getItemMeta();
+			meta.setTitle("Ancient Lore");
+
+			assertEquals(Component.text("Ancient Lore"), ItemStackMock.hoverName(ItemType.WRITTEN_BOOK, meta));
+		}
+
+		@Test
+		void fallsBackToItemNameWhenBookTitleIsBlank()
+		{
+			BookMeta meta = (BookMeta) new ItemStack(Material.WRITTEN_BOOK).getItemMeta();
+			meta.setTitle("   ");
+
+			assertEquals(Component.translatable(ItemType.WRITTEN_BOOK.translationKey()), ItemStackMock.hoverName(ItemType.WRITTEN_BOOK, meta));
+		}
+
+		@Test
+		void delegatesToItemNameWhenNotCustomOrWrittenBook()
+		{
+			ItemMeta meta = new ItemStack(Material.STONE).getItemMeta();
+
+			assertEquals(Component.translatable(ItemType.STONE.translationKey()), ItemStackMock.hoverName(ItemType.STONE, meta));
+		}
+
+	}
+
+	@Nested
+	class ItemNameTests
+	{
+
+		@Test
+		void returnsNamedPlayerHeadComponentWhenProfileHasName()
+		{
+			SkullMeta meta = (SkullMeta) new ItemStack(Material.PLAYER_HEAD).getItemMeta();
+			meta.setPlayerProfile(new PlayerProfileMock("Steve", UUID.randomUUID()));
+
+			assertEquals(Component.translatable(ItemType.PLAYER_HEAD.translationKey() + ".named", Component.text("Steve")),
+					ItemStackMock.itemName(ItemType.PLAYER_HEAD, meta));
+		}
+
+		@Test
+		void returnsEffectTranslationKeyForPotionMeta()
+		{
+			PotionMeta meta = (PotionMeta) new ItemStack(Material.POTION).getItemMeta();
+			meta.setBasePotionType(PotionType.STRONG_HEALING);
+
+			assertEquals(Component.translatable(ItemType.POTION.translationKey() + ".effect.healing"), ItemStackMock.itemName(ItemType.POTION, meta));
+		}
+
+		@Test
+		void returnsMetaItemNameWhenPresent()
+		{
+			ItemMeta meta = new ItemStack(Material.EMERALD).getItemMeta();
+			meta.itemName(Component.text("Special Gem"));
+
+			assertEquals(Component.text("Special Gem"), ItemStackMock.itemName(ItemType.EMERALD, meta));
+		}
+
+		@Test
+		void returnsBaseTranslationKeyByDefault()
+		{
+			ItemMeta meta = new ItemStack(Material.IRON_INGOT).getItemMeta();
+
+			assertEquals(Component.translatable(ItemType.IRON_INGOT.translationKey()), ItemStackMock.itemName(ItemType.IRON_INGOT, meta));
+		}
+
+	}
+
+	@Nested
+	class PotionNameTests
+	{
+
+		@Test
+		void returnsCustomPotionNameWhenPresent()
+		{
+			PotionMeta meta = (PotionMeta) new ItemStack(Material.POTION).getItemMeta();
+			meta.setCustomPotionName("elixir_of_swiftness");
+
+			assertEquals("elixir_of_swiftness", ItemStackMock.potionName(meta));
+		}
+
+		@Test
+		void returnsEmptyWhenBasePotionTypeIsNull()
+		{
+			PotionMeta meta = (PotionMeta) new ItemStack(Material.POTION).getItemMeta();
+			meta.setBasePotionType(null);
+
+			assertEquals("empty", ItemStackMock.potionName(meta));
+		}
+
+		@Test
+		void stripsLongOrStrongPrefixFromPotionKey()
+		{
+			PotionMeta strong = (PotionMeta) new ItemStack(Material.POTION).getItemMeta();
+			strong.setBasePotionType(PotionType.STRONG_LEAPING);
+			PotionMeta lasting = (PotionMeta) new ItemStack(Material.POTION).getItemMeta();
+			lasting.setBasePotionType(PotionType.LONG_LEAPING);
+
+			assertEquals("leaping", ItemStackMock.potionName(strong));
+			assertEquals("leaping", ItemStackMock.potionName(lasting));
+		}
+
+	}
+
+	@Nested
+	class RarityTests
+	{
+
+		@Test
+		void usesMetaRarityWhenPresentAndUnenchanted()
+		{
+			ItemMeta meta = new ItemStack(Material.STICK).getItemMeta();
+			meta.setRarity(ItemRarity.UNCOMMON);
+
+			assertEquals(ItemRarity.UNCOMMON, ItemStackMock.rarity(ItemType.STICK, meta));
+		}
+
+		@Test
+		void usesTypeRarityWhenMetaHasNone()
+		{
+			ItemMeta meta = new ItemStack(Material.NETHER_STAR).getItemMeta();
+
+			assertEquals(ItemType.NETHER_STAR.getItemRarity(), ItemStackMock.rarity(ItemType.NETHER_STAR, meta));
+		}
+
+		@Test
+		void upgradesCommonAndUncommonToRareWhenEnchanted()
+		{
+			ItemMeta common = new ItemStack(Material.DIAMOND_PICKAXE).getItemMeta();
+			common.setRarity(ItemRarity.COMMON);
+			common.addEnchant(Enchantment.EFFICIENCY, 1, true);
+			ItemMeta uncommon = new ItemStack(Material.DIAMOND_PICKAXE).getItemMeta();
+			uncommon.setRarity(ItemRarity.UNCOMMON);
+			uncommon.addEnchant(Enchantment.EFFICIENCY, 1, true);
+
+			assertEquals(ItemRarity.RARE, ItemStackMock.rarity(ItemType.DIAMOND_PICKAXE, common));
+			assertEquals(ItemRarity.RARE, ItemStackMock.rarity(ItemType.DIAMOND_PICKAXE, uncommon));
+		}
+
+		@Test
+		void upgradesRareToEpicWhenEnchanted()
+		{
+			ItemMeta meta = new ItemStack(Material.DRAGON_HEAD).getItemMeta();
+			meta.setRarity(ItemRarity.RARE);
+			meta.addEnchant(Enchantment.UNBREAKING, 1, true);
+
+			assertEquals(ItemRarity.EPIC, ItemStackMock.rarity(ItemType.DRAGON_HEAD, meta));
+		}
+
+		@Test
+		void keepsEpicUnchangedWhenEnchanted()
+		{
+			ItemMeta meta = new ItemStack(Material.ELYTRA).getItemMeta();
+			meta.setRarity(ItemRarity.EPIC);
+			meta.addEnchant(Enchantment.UNBREAKING, 3, true);
+
+			assertEquals(ItemRarity.EPIC, ItemStackMock.rarity(ItemType.ELYTRA, meta));
 		}
 
 	}
