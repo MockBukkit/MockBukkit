@@ -3,6 +3,7 @@ package org.mockbukkit.mockbukkit.command;
 import com.google.common.base.Preconditions;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import net.kyori.adventure.text.ComponentLike;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Entity;
@@ -79,6 +80,27 @@ public class CommandSourceStackMock implements CommandSourceStack
 	{
 		Preconditions.checkNotNull(location);
 		return new CommandSourceStackMock(location, sender, executor);
+	}
+
+	@Override
+	public void sendFailure(@NotNull ComponentLike message)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public void sendReply(@NotNull ComponentLike message)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public void sendSuccess(@NotNull ComponentLike message, boolean allowInformingAdmins)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
 	}
 
 }

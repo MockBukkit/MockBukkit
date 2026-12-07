@@ -348,4 +348,18 @@ public class SignStateMock extends TileStateMock implements Sign
 				", front=" + front;
 	}
 
+	@Override
+	public boolean isOperatorFeaturesAllowed()
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public void setOperatorFeaturesAllowed(boolean allowed)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
 }
