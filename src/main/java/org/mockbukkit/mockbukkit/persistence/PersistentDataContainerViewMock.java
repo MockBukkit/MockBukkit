@@ -2,6 +2,7 @@ package org.mockbukkit.mockbukkit.persistence;
 
 import com.google.common.base.Preconditions;
 import io.papermc.paper.persistence.PersistentDataContainerView;
+import net.kyori.adventure.key.Key;
 import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.PersistentDataAdapterContext;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -59,6 +60,13 @@ public abstract class PersistentDataContainerViewMock implements PersistentDataC
 	public byte[] serializeToBytes()
 	{
 		// TODO Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public PersistentDataType<?, ?> getPrimitiveStorageType(Key key)
+	{
+		//TODO: Auto-generated method stub
 		throw new UnimplementedOperationException();
 	}
 

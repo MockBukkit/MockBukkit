@@ -332,4 +332,18 @@ public class FishHookMock extends ProjectileMock implements FishHook
 		return "FishingHookMock";
 	}
 
+	@Override
+	public float getMaxFishHookDistance()
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public void setMaxFishHookDistance(float maxDistance)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
 }
