@@ -1,0 +1,23 @@
+{
+	"values": [
+		{
+			"clock": "minecraft:overworld",
+			"key": "minecraft:day",
+			"periodTicks": 24000
+		},
+		{
+			"clock": "minecraft:overworld",
+			"key": "minecraft:early_game"
+		},
+		{
+			"clock": "minecraft:overworld",
+			"key": "minecraft:moon",
+			"periodTicks": 192000
+		},
+		{
+			"clock": "minecraft:overworld",
+			"key": "minecraft:villager_schedule",
+			"periodTicks": 24000
+		}
+	]
+}

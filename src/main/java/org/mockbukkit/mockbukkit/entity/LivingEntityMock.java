@@ -3,6 +3,7 @@ package org.mockbukkit.mockbukkit.entity;
 import com.destroystokyo.paper.block.TargetBlockInfo;
 import com.destroystokyo.paper.entity.TargetEntityInfo;
 import com.google.common.base.Preconditions;
+import io.papermc.paper.datacomponent.item.SwingAnimation;
 import io.papermc.paper.world.damagesource.CombatTracker;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,6 +23,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
+import org.bukkit.entity.Damageable;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityCategory;
 import org.bukkit.entity.HumanEntity;
@@ -162,6 +164,9 @@ public abstract class LivingEntityMock extends EntityMock implements LivingEntit
 		attributes.put(Attribute.MAX_HEALTH, new AttributeInstanceMock(Attribute.MAX_HEALTH, maxHealth));
 		double movementSpeed = AttributesMock.getDefaultValue(Attribute.MOVEMENT_SPEED);
 		attributes.put(Attribute.MOVEMENT_SPEED, new AttributeInstanceMock(Attribute.MOVEMENT_SPEED, movementSpeed));
+		// Like every living entity of the game, it has an armor and an armor toughness
+		registerAttribute(Attribute.ARMOR);
+		registerAttribute(Attribute.ARMOR_TOUGHNESS);
 		resetMaxHealth();
 		setHealth(maxHealth);
 	}
@@ -279,7 +284,8 @@ public abstract class LivingEntityMock extends EntityMock implements LivingEntit
 	@Override
 	public void damage(double amount, @NotNull DamageSource source)
 	{
-		throw new UnimplementedOperationException();
+		Preconditions.checkNotNull(source, "DamageSource cannot be null");
+		simulateDamage(amount, source);
 	}
 
 	/**
@@ -990,8 +996,19 @@ public abstract class LivingEntityMock extends EntityMock implements LivingEntit
 	public void attack(@NotNull Entity target)
 	{
 		Preconditions.checkNotNull(target, "Target cannot be null");
-		// TODO Auto-generated method stub
-		throw new UnimplementedOperationException();
+		Preconditions.checkArgument(target.getWorld().equals(getWorld()), "Target must be in the same world");
+		if (!(target instanceof Damageable damageable))
+		{
+			return;
+		}
+		AttributeInstance attackDamage = getAttribute(Attribute.ATTACK_DAMAGE);
+		double amount = attackDamage == null ? AttributesMock.getDefaultValue(Attribute.ATTACK_DAMAGE) : attackDamage.getValue();
+		DamageSource source = DamageSource.builder(this instanceof HumanEntity ? DamageType.PLAYER_ATTACK : DamageType.MOB_ATTACK)
+				.withCausingEntity(this)
+				.withDirectEntity(this)
+				.withDamageLocation(getLocation())
+				.build();
+		damageable.damage(amount, source);
 	}
 
 	@Override
@@ -1489,6 +1506,13 @@ public abstract class LivingEntityMock extends EntityMock implements LivingEntit
 	public void setLastClimbableLocation(@Nullable Location lastClimbableLocation)
 	{
 		this.lastClimbableLocation = lastClimbableLocation;
+	}
+
+	@Override
+	public void swingHand(@NotNull EquipmentSlot hand, @NotNull SwingAnimation swingAnimation)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
 	}
 
 }

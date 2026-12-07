@@ -7,6 +7,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import io.papermc.paper.event.world.WorldGameRuleChangeEvent;
 import io.papermc.paper.world.MoonPhase;
+import io.papermc.paper.world.WorldClocks;
 import org.bukkit.Chunk;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.Color;
@@ -705,6 +706,59 @@ class WorldMockTest
 		world.setTime(10000L);
 		assertThat(server.getPluginManager(), hasFiredFilteredEvent(TimeSkipEvent.class, event ->
 				event.getSkipAmount() == 4000L && event.getSkipReason() == TimeSkipEvent.SkipReason.CUSTOM));
+	}
+
+	@Test
+	void setTime_Event_UsesDefaultClock()
+	{
+		WorldMock world = new WorldMock();
+		world.setEnvironment(World.Environment.THE_END);
+		world.setTime(1000L);
+		assertThat(server.getPluginManager(), hasFiredFilteredEvent(TimeSkipEvent.class, event ->
+				event.getClock() == WorldClocks.THE_END));
+	}
+
+	@Test
+	void setTime_GivenWorldWithoutClock_Throws()
+	{
+		WorldMock world = new WorldMock();
+		world.setEnvironment(World.Environment.NETHER);
+		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> world.setTime(1000L));
+		assertEquals("Cannot set time in world without world clock", exception.getMessage());
+	}
+
+	@Test
+	void getTime_GivenWorldWithoutClock_ReturnsZero()
+	{
+		WorldMock world = new WorldMock();
+		world.setTime(6000L);
+		world.setEnvironment(World.Environment.NETHER);
+		assertEquals(0L, world.getFullTime());
+		assertEquals(0L, world.getTime());
+	}
+
+	@Test
+	void getDefaultClock_GivenOverworld()
+	{
+		WorldMock world = new WorldMock();
+		world.setEnvironment(World.Environment.NORMAL);
+		assertEquals(WorldClocks.OVERWORLD, world.getDefaultClock());
+	}
+
+	@Test
+	void getDefaultClock_GivenEnd()
+	{
+		WorldMock world = new WorldMock();
+		world.setEnvironment(World.Environment.THE_END);
+		assertEquals(WorldClocks.THE_END, world.getDefaultClock());
+	}
+
+	@Test
+	void getDefaultClock_GivenNether()
+	{
+		WorldMock world = new WorldMock();
+		world.setEnvironment(World.Environment.NETHER);
+		assertNull(world.getDefaultClock());
 	}
 
 	@Test
