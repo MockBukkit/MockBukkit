@@ -2299,7 +2299,7 @@ class ServerMockTest
 
 				assertNotNull(fluidTag);
 				assertTrue(fluidTag.isTagged(Fluid.LAVA));
-				assertTrue(fluidTag.isTagged(Fluid.FLOWING_LAVA));
+				assertTrue(fluidTag.isTagged(Fluid.WATER));
 
 				assertFalse(fluidTag.isTagged(Fluid.WATER));
 			}
