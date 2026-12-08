@@ -1,0 +1,59 @@
+{
+	"values": [
+		{
+			"key": "minecraft:all_black",
+			"name": "ALL_BLACK",
+			"ordinal": 10
+		},
+		{
+			"key": "minecraft:black",
+			"name": "BLACK",
+			"ordinal": 4
+		},
+		{
+			"key": "minecraft:british_shorthair",
+			"name": "BRITISH_SHORTHAIR",
+			"ordinal": 9
+		},
+		{
+			"key": "minecraft:calico",
+			"name": "CALICO",
+			"ordinal": 7
+		},
+		{
+			"key": "minecraft:jellie",
+			"name": "JELLIE",
+			"ordinal": 1
+		},
+		{
+			"key": "minecraft:persian",
+			"name": "PERSIAN",
+			"ordinal": 0
+		},
+		{
+			"key": "minecraft:ragdoll",
+			"name": "RAGDOLL",
+			"ordinal": 8
+		},
+		{
+			"key": "minecraft:red",
+			"name": "RED",
+			"ordinal": 2
+		},
+		{
+			"key": "minecraft:siamese",
+			"name": "SIAMESE",
+			"ordinal": 3
+		},
+		{
+			"key": "minecraft:tabby",
+			"name": "TABBY",
+			"ordinal": 6
+		},
+		{
+			"key": "minecraft:white",
+			"name": "WHITE",
+			"ordinal": 5
+		}
+	]
+}

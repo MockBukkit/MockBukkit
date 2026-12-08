@@ -1,0 +1,11 @@
+{
+    "replace": false,
+    "values": [
+        "minecraft:ice",
+        "minecraft:lava",
+        "minecraft:bedrock",
+        "minecraft:blue_ice",
+        "minecraft:water",
+        "minecraft:packed_ice"
+    ]
+}

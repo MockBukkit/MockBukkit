@@ -1,0 +1,111 @@
+name: Detect changed MockBukkit version modules
+description: Outputs a JSON matrix of affected version modules and their JDK versions.
+
+inputs:
+  base:
+    description: Base git ref/SHA to diff from
+    required: true
+  head:
+    description: Head git ref/SHA to diff to
+    required: false
+    default: HEAD
+  include_all_on_shared:
+    description: When shared build files change, include all auto.port=true modules
+    required: false
+    default: 'true'
+
+outputs:
+  has_modules:
+    description: Whether at least one version module is affected
+    value: ${{ steps.detect.outputs.has_modules }}
+  matrix:
+    description: JSON array of affected module objects ({module, java, has_metaminer, artifact_id, seed_version})
+    value: ${{ steps.detect.outputs.matrix }}
+
+runs:
+  using: composite
+  steps:
+    - id: detect
+      shell: bash
+      env:
+        BASE_REF: ${{ inputs.base }}
+        HEAD_REF: ${{ inputs.head }}
+        INCLUDE_SHARED: ${{ inputs.include_all_on_shared }}
+      run: |
+        python3 - <<'PY'
+        import json, os, subprocess
+        from pathlib import Path
+
+        base = os.environ["BASE_REF"]
+        head = os.environ["HEAD_REF"]
+        include_shared = os.environ.get("INCLUDE_SHARED", "true").lower() == "true"
+
+        def read_props(p: Path) -> dict[str, str]:
+            props = {}
+            if p.exists():
+                for line in p.read_text().splitlines():
+                    line = line.strip()
+                    if line and not line.startswith("#") and "=" in line:
+                        k, v = line.split("=", 1)
+                        props[k.strip()] = v.strip()
+            return props
+
+        def module_entry(mod_dir: Path) -> dict:
+            props = read_props(mod_dir / "gradle.properties")
+            build_script = (mod_dir / "build.gradle.kts").read_text() if (mod_dir / "build.gradle.kts").exists() else ""
+            return {
+                "module": mod_dir.name,
+                "java": props.get("java.version", "25"),
+                "has_metaminer": (mod_dir / "metaminer" / "build.gradle.kts").exists(),
+                "has_checkstyle": (
+                    "mockbukkit.version-module" in build_script
+                    and props.get("mockbukkit.checkstyle", "true").lower() == "true"
+                ),
+                "artifact_id": props.get("mockbukkit.artifact-id", f"mockbukkit-{mod_dir.name}"),
+                "seed_version": props.get("mockbukkit.seed-version", "0.0.0"),
+                "auto_port": props.get("auto.port", "false").lower() == "true",
+            }
+
+        versions_root = Path("versions")
+        all_buildable = {
+            d.name: d
+            for d in sorted(versions_root.iterdir())
+            if d.is_dir() and (d / "build.gradle.kts").exists()
+        }
+
+        # Determine changed files
+        subprocess.run(["git", "config", "--global", "--add", "safe.directory", "*"], check=False)
+        diff = subprocess.run(
+            ["git", "diff", "--name-only", base, head],
+            capture_output=True, text=True
+        )
+        if diff.returncode != 0:
+            raise RuntimeError(f"git diff failed ({diff.returncode}): {diff.stderr.strip()}")
+        changed = [l.strip() for l in diff.stdout.splitlines() if l.strip()]
+
+        shared_prefixes = ("build-logic/", "gradle/", "config/", "extra/")
+        shared_files = {"settings.gradle.kts", "gradle.properties"}
+        shared_touched = any(
+            f in shared_files or f.startswith(shared_prefixes) for f in changed
+        )
+
+        selected = set()
+        for f in changed:
+            if f.startswith("versions/"):
+                parts = f.split("/")
+                if len(parts) >= 2 and parts[1] in all_buildable:
+                    selected.add(parts[1])
+
+        if shared_touched and include_shared:
+            for name, d in all_buildable.items():
+                props = read_props(d / "gradle.properties")
+                if props.get("auto.port", "false").lower() == "true":
+                    selected.add(name)
+
+        entries = [module_entry(all_buildable[name]) for name in sorted(selected)]
+        out_path = os.environ["GITHUB_OUTPUT"]
+        with open(out_path, "a") as fh:
+            fh.write(f"has_modules={'true' if entries else 'false'}\n")
+            fh.write(f"matrix={json.dumps(entries)}\n")
+        print("Detected modules:", [e["module"] for e in entries])
+        PY

@@ -216,3 +216,10 @@ kls_database.db
 metaminer/bin/
 metaminer/run
 metaminer/build
+
+# Per-version compiled TestPlugin jars
+versions/*/extra/
+
+# Local per-developer Gradle overrides (e.g. mockbukkit.versions, mockbukkit.includeMetaminer)
+local.properties
+versions/*/metaminer/run/

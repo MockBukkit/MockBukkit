@@ -1,0 +1,262 @@
+{
+	"values": [
+		{
+			"identifier": "b",
+			"key": "minecraft:base",
+			"name": "BASE",
+			"ordinal": 0
+		},
+		{
+			"identifier": "bo",
+			"key": "minecraft:border",
+			"name": "BORDER",
+			"ordinal": 30
+		},
+		{
+			"identifier": "bri",
+			"key": "minecraft:bricks",
+			"name": "BRICKS",
+			"ordinal": 35
+		},
+		{
+			"identifier": "mc",
+			"key": "minecraft:circle",
+			"name": "CIRCLE",
+			"ordinal": 24
+		},
+		{
+			"identifier": "cre",
+			"key": "minecraft:creeper",
+			"name": "CREEPER",
+			"ordinal": 32
+		},
+		{
+			"identifier": "cr",
+			"key": "minecraft:cross",
+			"name": "CROSS",
+			"ordinal": 14
+		},
+		{
+			"identifier": "cbo",
+			"key": "minecraft:curly_border",
+			"name": "CURLY_BORDER",
+			"ordinal": 31
+		},
+		{
+			"identifier": "ld",
+			"key": "minecraft:diagonal_left",
+			"name": "DIAGONAL_LEFT",
+			"ordinal": 20
+		},
+		{
+			"identifier": "rud",
+			"key": "minecraft:diagonal_right",
+			"name": "DIAGONAL_RIGHT",
+			"ordinal": 23
+		},
+		{
+			"identifier": "lud",
+			"key": "minecraft:diagonal_up_left",
+			"name": "DIAGONAL_UP_LEFT",
+			"ordinal": 22
+		},
+		{
+			"identifier": "rd",
+			"key": "minecraft:diagonal_up_right",
+			"name": "DIAGONAL_UP_RIGHT",
+			"ordinal": 21
+		},
+		{
+			"identifier": "flw",
+			"key": "minecraft:flow",
+			"name": "FLOW",
+			"ordinal": 41
+		},
+		{
+			"identifier": "flo",
+			"key": "minecraft:flower",
+			"name": "FLOWER",
+			"ordinal": 37
+		},
+		{
+			"identifier": "glb",
+			"key": "minecraft:globe",
+			"name": "GLOBE",
+			"ordinal": 39
+		},
+		{
+			"identifier": "gra",
+			"key": "minecraft:gradient",
+			"name": "GRADIENT",
+			"ordinal": 33
+		},
+		{
+			"identifier": "gru",
+			"key": "minecraft:gradient_up",
+			"name": "GRADIENT_UP",
+			"ordinal": 34
+		},
+		{
+			"identifier": "gus",
+			"key": "minecraft:guster",
+			"name": "GUSTER",
+			"ordinal": 42
+		},
+		{
+			"identifier": "hh",
+			"key": "minecraft:half_horizontal",
+			"name": "HALF_HORIZONTAL",
+			"ordinal": 27
+		},
+		{
+			"identifier": "hhb",
+			"key": "minecraft:half_horizontal_bottom",
+			"name": "HALF_HORIZONTAL_BOTTOM",
+			"ordinal": 29
+		},
+		{
+			"identifier": "vh",
+			"key": "minecraft:half_vertical",
+			"name": "HALF_VERTICAL",
+			"ordinal": 26
+		},
+		{
+			"identifier": "vhr",
+			"key": "minecraft:half_vertical_right",
+			"name": "HALF_VERTICAL_RIGHT",
+			"ordinal": 28
+		},
+		{
+			"identifier": "moj",
+			"key": "minecraft:mojang",
+			"name": "MOJANG",
+			"ordinal": 38
+		},
+		{
+			"identifier": "pig",
+			"key": "minecraft:piglin",
+			"name": "PIGLIN",
+			"ordinal": 40
+		},
+		{
+			"identifier": "mr",
+			"key": "minecraft:rhombus",
+			"name": "RHOMBUS",
+			"ordinal": 25
+		},
+		{
+			"identifier": "sku",
+			"key": "minecraft:skull",
+			"name": "SKULL",
+			"ordinal": 36
+		},
+		{
+			"identifier": "ss",
+			"key": "minecraft:small_stripes",
+			"name": "SMALL_STRIPES",
+			"ordinal": 13
+		},
+		{
+			"identifier": "bl",
+			"key": "minecraft:square_bottom_left",
+			"name": "SQUARE_BOTTOM_LEFT",
+			"ordinal": 1
+		},
+		{
+			"identifier": "br",
+			"key": "minecraft:square_bottom_right",
+			"name": "SQUARE_BOTTOM_RIGHT",
+			"ordinal": 2
+		},
+		{
+			"identifier": "tl",
+			"key": "minecraft:square_top_left",
+			"name": "SQUARE_TOP_LEFT",
+			"ordinal": 3
+		},
+		{
+			"identifier": "tr",
+			"key": "minecraft:square_top_right",
+			"name": "SQUARE_TOP_RIGHT",
+			"ordinal": 4
+		},
+		{
+			"identifier": "sc",
+			"key": "minecraft:straight_cross",
+			"name": "STRAIGHT_CROSS",
+			"ordinal": 15
+		},
+		{
+			"identifier": "bs",
+			"key": "minecraft:stripe_bottom",
+			"name": "STRIPE_BOTTOM",
+			"ordinal": 5
+		},
+		{
+			"identifier": "cs",
+			"key": "minecraft:stripe_center",
+			"name": "STRIPE_CENTER",
+			"ordinal": 9
+		},
+		{
+			"identifier": "dls",
+			"key": "minecraft:stripe_downleft",
+			"name": "STRIPE_DOWNLEFT",
+			"ordinal": 12
+		},
+		{
+			"identifier": "drs",
+			"key": "minecraft:stripe_downright",
+			"name": "STRIPE_DOWNRIGHT",
+			"ordinal": 11
+		},
+		{
+			"identifier": "ls",
+			"key": "minecraft:stripe_left",
+			"name": "STRIPE_LEFT",
+			"ordinal": 7
+		},
+		{
+			"identifier": "ms",
+			"key": "minecraft:stripe_middle",
+			"name": "STRIPE_MIDDLE",
+			"ordinal": 10
+		},
+		{
+			"identifier": "rs",
+			"key": "minecraft:stripe_right",
+			"name": "STRIPE_RIGHT",
+			"ordinal": 8
+		},
+		{
+			"identifier": "ts",
+			"key": "minecraft:stripe_top",
+			"name": "STRIPE_TOP",
+			"ordinal": 6
+		},
+		{
+			"identifier": "bt",
+			"key": "minecraft:triangle_bottom",
+			"name": "TRIANGLE_BOTTOM",
+			"ordinal": 16
+		},
+		{
+			"identifier": "tt",
+			"key": "minecraft:triangle_top",
+			"name": "TRIANGLE_TOP",
+			"ordinal": 17
+		},
+		{
+			"identifier": "bts",
+			"key": "minecraft:triangles_bottom",
+			"name": "TRIANGLES_BOTTOM",
+			"ordinal": 18
+		},
+		{
+			"identifier": "tts",
+			"key": "minecraft:triangles_top",
+			"name": "TRIANGLES_TOP",
+			"ordinal": 19
+		}
+	]
+}

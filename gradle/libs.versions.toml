@@ -1,0 +1,36 @@
+[versions]
+junit = "6.1.3"
+hamcrest = "3.0"
+annotations = "26.1.0"
+adventure-platform-bungeecord = "4.4.1"
+bytebuddy = "1.18.11"
+lombok = "1.18.48"
+jsonassert = "1.5.3"
+jacoco = "0.8.16"
+maven-resolver-provider = "3.8.5"
+maven-resolver = "1.9.18"
+maven-publish = "0.37.0"
+blossom = "2.2.0"
+paperweight = "2.0.0-beta.24"
+run-paper = "3.1.0"
+
+[libraries]
+jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "annotations" }
+hamcrest = { module = "org.hamcrest:hamcrest", version.ref = "hamcrest" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+jsonassert = { module = "org.skyscreamer:jsonassert", version.ref = "jsonassert" }
+bytebuddy = { module = "net.bytebuddy:byte-buddy", version.ref = "bytebuddy" }
+adventure-platform-bungeecord = { module = "net.kyori:adventure-platform-bungeecord", version.ref = "adventure-platform-bungeecord" }
+lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+maven-resolver-provider = { module = "org.apache.maven:maven-resolver-provider", version.ref = "maven-resolver-provider" }
+maven-resolver-connector = { module = "org.apache.maven.resolver:maven-resolver-connector-basic", version.ref = "maven-resolver" }
+maven-resolver-transport = { module = "org.apache.maven.resolver:maven-resolver-transport-http", version.ref = "maven-resolver" }
+
+# Gradle plugin coordinates for build-logic
+plugin-maven-publish = { module = "com.vanniktech.maven.publish:com.vanniktech.maven.publish.gradle.plugin", version.ref = "maven-publish" }
+plugin-blossom = { module = "net.kyori.blossom:net.kyori.blossom.gradle.plugin", version.ref = "blossom" }
+plugin-paperweight = { module = "io.papermc.paperweight.userdev:io.papermc.paperweight.userdev.gradle.plugin", version.ref = "paperweight" }
+plugin-run-paper = { module = "xyz.jpenilla.run-paper:xyz.jpenilla.run-paper.gradle.plugin", version.ref = "run-paper" }

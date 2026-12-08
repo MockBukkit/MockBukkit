@@ -1,0 +1,7 @@
+{
+    "replace": false,
+    "values": [
+        "minecraft:deepslate_coal_ore",
+        "minecraft:coal_ore"
+    ]
+}

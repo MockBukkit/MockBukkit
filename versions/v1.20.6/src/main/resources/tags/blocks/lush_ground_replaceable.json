@@ -1,0 +1,25 @@
+{
+    "replace": false,
+    "values": [
+        "minecraft:mud",
+        "minecraft:grass_block",
+        "minecraft:cave_vines_plant",
+        "minecraft:cave_vines",
+        "minecraft:deepslate",
+        "minecraft:tuff",
+        "minecraft:muddy_mangrove_roots",
+        "minecraft:clay",
+        "minecraft:rooted_dirt",
+        "minecraft:granite",
+        "minecraft:gravel",
+        "minecraft:stone",
+        "minecraft:mycelium",
+        "minecraft:podzol",
+        "minecraft:coarse_dirt",
+        "minecraft:sand",
+        "minecraft:moss_block",
+        "minecraft:andesite",
+        "minecraft:diorite",
+        "minecraft:dirt"
+    ]
+}

@@ -1,0 +1,8 @@
+{
+    "replace": false,
+    "values": [
+        "minecraft:chipped_anvil",
+        "minecraft:anvil",
+        "minecraft:damaged_anvil"
+    ]
+}

@@ -6,20 +6,48 @@ on:
 permissions:
   contents: read
 
-# Cancel superseded runs: a newer push to the same PR makes in-flight runs stale.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
+  detect:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 10
+    outputs:
+      has_modules: ${{ steps.detect.outputs.has_modules }}
+      matrix: ${{ steps.detect.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - id: detect
+        uses: ./.github/actions/detect-versions
+        with:
+          base: ${{ github.event.pull_request.base.sha || 'HEAD~1' }}
+          head: ${{ github.event.pull_request.head.sha || 'HEAD' }}
+
+  build-module:
+    needs: detect
+    if: needs.detect.outputs.has_modules == 'true'
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 20
-
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.detect.outputs.matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up JDK 25
+      - name: Set up module JDK ${{ matrix.java }}
+        if: matrix.java != '25'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: ${{ matrix.java }}
+          distribution: 'temurin'
+
+      - name: Set up JDK 25 (Gradle runtime)
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: 25
@@ -27,6 +55,26 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
-      - name: Compile and assemble
-        run: ./gradlew assemble testClasses --refresh-dependencies
+      - name: Compile and assemble ${{ matrix.module }}
+        run: ./gradlew -Pmockbukkit.versions=${{ matrix.module }} :${{ matrix.module }}:assemble :${{ matrix.module }}:testClasses
+
+  # Stable required status check for branch protection on `main`
+  build:
+    needs: [detect, build-module]
+    if: always()
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 5
+    steps:
+      - name: Verify build matrix result
+        run: |
+          if [[ "${{ needs.detect.result }}" != "success" ]]; then
+            echo "Module detection failed"
+            exit 1
+          fi
+          if [[ "${{ needs.build-module.result }}" != "success" && "${{ needs.build-module.result }}" != "skipped" ]]; then
+            echo "One or more version builds failed: ${{ needs.build-module.result }}"
+            exit 1
+          fi
