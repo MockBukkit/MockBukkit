@@ -1,0 +1,204 @@
+name: Port Check
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      has_ports: ${{ steps.plan.outputs.has_ports }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      pr_number: ${{ steps.pr.outputs.number }}
+      release_label: ${{ steps.plan.outputs.release_label }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Get merged pull request
+        uses: actions-ecosystem/action-get-merged-pull-request@59afe90821bb0b555082ce8ff1e36b03f91553d9 # v1.0.1
+        id: pr
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Determine candidate port targets
+        id: plan
+        env:
+          PR_LABELS: ${{ steps.pr.outputs.labels || '' }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+
+          labels = [l.strip() for l in os.environ.get("PR_LABELS", "").splitlines() if l.strip()]
+          skip_labels = {"no-port", "auto-port", "release/none"}
+          if any(l in skip_labels for l in labels):
+              with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+                  fh.write("has_ports=false\nmatrix=[]\nrelease_label=\n")
+              raise SystemExit(0)
+
+          release_label = next((l for l in labels if l.startswith("release/")), "release/patch")
+
+          def read_props(p: Path) -> dict[str, str]:
+              props = {}
+              if p.exists():
+                  for line in p.read_text().splitlines():
+                      line = line.strip()
+                      if line and not line.startswith("#") and "=" in line:
+                          k, v = line.split("=", 1)
+                          props[k.strip()] = v.strip()
+              return props
+
+          diff = subprocess.run(
+              ["git", "diff", "--name-only", "HEAD~1", "HEAD"],
+              capture_output=True, text=True
+          )
+          changed = [l.strip() for l in diff.stdout.splitlines() if l.strip()]
+
+          # Only port commits that touch actual Java/test sources (not resource dumps or gradle.properties)
+          touched_src_modules = set()
+          for f in changed:
+              if f.startswith("versions/") and ("/src/main/java/" in f or "/src/test/java/" in f):
+                  touched_src_modules.add(f.split("/")[1])
+
+          auto_port_modules = {}
+          for d in sorted(Path("versions").iterdir()):
+              if d.is_dir() and (d / "build.gradle.kts").exists():
+                  props = read_props(d / "gradle.properties")
+                  if props.get("auto.port", "false").lower() == "true":
+                      auto_port_modules[d.name] = props.get("java.version", "25")
+
+          # Only auto-port when exactly one source module was modified
+          entries = []
+          if len(touched_src_modules) == 1:
+              source = next(iter(touched_src_modules))
+              for target, java_ver in sorted(auto_port_modules.items()):
+                  if target != source:
+                      entries.append({"source": source, "target": target, "java": java_ver})
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write(f"has_ports={'true' if entries else 'false'}\n")
+              fh.write(f"matrix={json.dumps(entries)}\n")
+              fh.write(f"release_label={release_label}\n")
+          print("Port candidates:", entries)
+          PY
+
+  port:
+    needs: plan
+    if: needs.plan.outputs.has_ports == 'true'
+    runs-on: blacksmith-8vcpu-ubuntu-2404
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK ${{ matrix.java }}
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: ${{ matrix.java }}
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Rewrite patch and test portability to ${{ matrix.target }}
+        id: apply
+        env:
+          SOURCE: ${{ matrix.source }}
+          TARGET: ${{ matrix.target }}
+          PR_NUM: ${{ needs.plan.outputs.pr_number }}
+        run: |
+          set +e
+          PATCH_FILE=$(mktemp)
+          git diff HEAD~1 HEAD -- "versions/$SOURCE/src/main/java" "versions/$SOURCE/src/test/java" \
+            | sed "s|versions/$SOURCE/|versions/$TARGET/|g" > "$PATCH_FILE"
+
+          if [[ ! -s "$PATCH_FILE" ]]; then
+            echo "status=empty" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          BRANCH="port/pr-${PR_NUM:-$GITHUB_SHA}-to-$TARGET"
+          git checkout -b "$BRANCH"
+
+          if ! git apply --3way "$PATCH_FILE"; then
+            echo "status=conflict" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if ! ./gradlew -Pmockbukkit.versions="$TARGET" ":$TARGET:compileJava" ":$TARGET:compileTestJava" --no-daemon; then
+            echo "status=compile_failed" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if ./gradlew -Pmockbukkit.versions="$TARGET" ":$TARGET:test" --no-daemon; then
+            echo "status=ready" >> "$GITHUB_OUTPUT"
+          else
+            echo "status=test_failed" >> "$GITHUB_OUTPUT"
+          fi
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+
+      - name: Open auto-port PR
+        if: steps.apply.outputs.status == 'ready' || steps.apply.outputs.status == 'test_failed'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ steps.apply.outputs.branch }}
+          STATUS: ${{ steps.apply.outputs.status }}
+          SOURCE: ${{ matrix.source }}
+          TARGET: ${{ matrix.target }}
+          PR_NUM: ${{ needs.plan.outputs.pr_number }}
+          RELEASE_LABEL: ${{ needs.plan.outputs.release_label }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "versions/$TARGET"
+          git commit -m "port($TARGET): backport #${PR_NUM} from $SOURCE" -m "Port-Of: ${GITHUB_SHA}"
+          git push -u origin "$BRANCH"
+
+          DRAFT_FLAG=""
+          NOTE="Applied cleanly and all unit tests passed on \`$TARGET\`."
+          if [[ "$STATUS" == "test_failed" ]]; then
+            DRAFT_FLAG="--draft"
+            NOTE="Applied and compiled on \`$TARGET\`, but one or more unit tests failed — manual review needed."
+          fi
+
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "port($TARGET): port #${PR_NUM} from $SOURCE" \
+            --body "Automated port of #${PR_NUM} (\`${GITHUB_SHA}\`) from \`$SOURCE\` to \`$TARGET\`.\n\n$NOTE" \
+            --label "auto-port" \
+            --label "$RELEASE_LABEL" \
+            $DRAFT_FLAG
+
+      - name: Comment on original PR when manual port is needed
+        if: (steps.apply.outputs.status == 'conflict' || steps.apply.outputs.status == 'compile_failed') && needs.plan.outputs.pr_number != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATUS: ${{ steps.apply.outputs.status }}
+          TARGET: ${{ matrix.target }}
+          PR_NUM: ${{ needs.plan.outputs.pr_number }}
+        run: |
+          if [[ "$STATUS" == "conflict" ]]; then
+            MSG="Port check for \`$TARGET\`: patch conflicted against \`versions/$TARGET/\` — may need a manual port."
+          else
+            MSG="<details><summary>Port check for \`$TARGET\`: skipped (compile error — likely version-specific Paper API)</summary>Patch applied cleanly to \`versions/$TARGET/\` but failed to compile against \`$TARGET\`'s Paper API.</details>"
+          fi
+          gh pr comment "$PR_NUM" --body "$MSG"

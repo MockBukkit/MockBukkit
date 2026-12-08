@@ -1,0 +1,31 @@
+{
+    "replace": false,
+    "values": [
+        "minecraft:dandelion",
+        "minecraft:rose_bush",
+        "minecraft:pink_tulip",
+        "minecraft:white_tulip",
+        "minecraft:flowering_azalea",
+        "minecraft:mangrove_propagule",
+        "minecraft:cherry_leaves",
+        "minecraft:torchflower",
+        "minecraft:orange_tulip",
+        "minecraft:red_tulip",
+        "minecraft:lily_of_the_valley",
+        "minecraft:pitcher_plant",
+        "minecraft:cornflower",
+        "minecraft:sunflower",
+        "minecraft:flowering_azalea_leaves",
+        "minecraft:wither_rose",
+        "minecraft:chorus_flower",
+        "minecraft:allium",
+        "minecraft:spore_blossom",
+        "minecraft:blue_orchid",
+        "minecraft:pink_petals",
+        "minecraft:lilac",
+        "minecraft:azure_bluet",
+        "minecraft:peony",
+        "minecraft:oxeye_daisy",
+        "minecraft:poppy"
+    ]
+}

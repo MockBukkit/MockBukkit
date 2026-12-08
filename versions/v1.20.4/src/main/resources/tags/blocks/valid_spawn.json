@@ -1,0 +1,7 @@
+{
+    "replace": false,
+    "values": [
+        "minecraft:podzol",
+        "minecraft:grass_block"
+    ]
+}

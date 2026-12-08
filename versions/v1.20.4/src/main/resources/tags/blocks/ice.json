@@ -1,0 +1,9 @@
+{
+    "replace": false,
+    "values": [
+        "minecraft:frosted_ice",
+        "minecraft:packed_ice",
+        "minecraft:blue_ice",
+        "minecraft:ice"
+    ]
+}

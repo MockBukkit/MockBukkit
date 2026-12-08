@@ -1,0 +1,320 @@
+package org.mockbukkit.mockbukkit.util;
+
+import com.google.common.base.Preconditions;
+import com.google.gson.JsonObject;
+import io.papermc.paper.entity.EntitySerializationFlag;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.event.HoverEvent;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.UnsafeValues;
+import org.bukkit.World;
+import org.bukkit.advancement.Advancement;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.entity.Entity;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.material.MaterialData;
+import org.bukkit.plugin.InvalidPluginException;
+import org.bukkit.plugin.PluginDescriptionFile;
+import org.bukkit.potion.PotionType;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
+import org.mockbukkit.mockbukkit.inventory.ItemStackMock;
+import org.mockbukkit.mockbukkit.inventory.serializer.SerializationUtils;
+import org.mockbukkit.mockbukkit.potion.InternalPotionDataMock;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Mock implementation of an {@link UnsafeValues}.
+ */
+@Deprecated(since = "1.7.2")
+public class UnsafeValuesMock implements UnsafeValues
+{
+
+	private static final List<String> COMPATIBLE_API_VERSIONS =
+			List.of(
+					"1.13",
+					"1.14",
+					"1.15",
+					"1.16",
+					"1.17",
+					"1.18",
+					"1.19",
+					"1.20",
+					"1.21",
+					"26.1",
+					"26.2"
+			);
+
+	private String minimumApiVersion = "none";
+
+	@Override
+	public Material toLegacy(Material material)
+	{
+		if (material == null || material.isLegacy())
+		{
+			return material;
+		}
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public Material fromLegacy(Material material)
+	{
+		if (material == null || !material.isLegacy())
+		{
+			return material;
+		}
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public Material fromLegacy(MaterialData material)
+	{
+		return fromLegacy(material, false);
+	}
+
+	@Override
+	public Material fromLegacy(MaterialData materialData, boolean itemPriority)
+	{
+		// Paper will blindly call #getItemType even if materialData is null, so we might as well enforce that it isn't.
+		Preconditions.checkNotNull(materialData, "materialData cannot be null");
+		Material material = materialData.getItemType();
+		if (material == null || !material.isLegacy())
+		{
+			return material;
+		}
+
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public BlockData fromLegacy(Material material, byte data)
+	{
+		// TODO Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public int getDataVersion()
+	{
+		return 1;
+	}
+
+	@Override
+	public ItemStack modifyItemStack(ItemStack stack, String arguments)
+	{
+		// TODO Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	/**
+	 * Sets the minimum api-version allowed.
+	 *
+	 * @param minimumApiVersion The minimum API version to support.
+	 */
+	public void setMinimumApiVersion(String minimumApiVersion)
+	{
+		this.minimumApiVersion = minimumApiVersion;
+	}
+
+	@Override
+	public void checkSupported(@NotNull PluginDescriptionFile pdf) throws InvalidPluginException
+	{
+		if (pdf.getAPIVersion() == null)
+		{
+			if (COMPATIBLE_API_VERSIONS.contains(minimumApiVersion))
+			{
+				throw new InvalidPluginException("Plugin does not specify an 'api-version' in its plugin.yml.");
+			}
+		}
+		else
+		{
+			int pluginIndex = COMPATIBLE_API_VERSIONS.indexOf(pdf.getAPIVersion());
+
+			if (pluginIndex == -1)
+			{
+				throw new InvalidPluginException("Unsupported API version " + pdf.getAPIVersion());
+			}
+
+			if (pluginIndex < COMPATIBLE_API_VERSIONS.indexOf(minimumApiVersion))
+			{
+				throw new InvalidPluginException("Plugin API version " + pdf.getAPIVersion() + " is lower than the minimum allowed version.");
+			}
+		}
+	}
+
+	@Override
+	public byte[] processClass(PluginDescriptionFile pdf, String path, byte[] clazz)
+	{
+		return clazz;
+	}
+
+	@Override
+	public Advancement loadAdvancement(NamespacedKey key, String advancement)
+	{
+		// TODO Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public @Nullable Advancement loadAdvancement(Key key, String advancement, boolean persist)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public List<Advancement> loadAdvancements(Map<Key, String> advancements, boolean persist)
+	{
+		//TODO: Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public boolean removeAdvancement(NamespacedKey key)
+	{
+		// TODO Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	@Deprecated(forRemoval = true, since = "1.19")
+	public boolean isSupportedApiVersion(String apiVersion)
+	{
+		return COMPATIBLE_API_VERSIONS.contains(apiVersion);
+	}
+
+	/**
+	 * @deprecated since 26.2 — use {@link ItemStack#serializeAsBytes()} instead
+	 */
+	@Deprecated(since = "26.2", forRemoval = true)
+	public byte[] serializeItem(ItemStack item)
+	{
+		Preconditions.checkNotNull(item, "null cannot be serialized");
+		return item.serializeAsBytes();
+	}
+
+	/**
+	 * @deprecated since 26.2 — use {@link ItemStack#deserializeBytes(byte[])} instead
+	 */
+	@Deprecated(since = "26.2", forRemoval = true)
+	public ItemStack deserializeItem(byte[] data)
+	{
+		return ItemStack.deserializeBytes(data);
+	}
+
+	@Override
+	public @NotNull JsonObject serializeItemAsJson(@NotNull ItemStack itemStack)
+	{
+		Map<String, Object> map = itemStack.serialize();
+		return SerializationUtils.createDefaultBuilder().toJsonTree(map).getAsJsonObject();
+	}
+
+	@Override
+	public @NotNull ItemStack deserializeItemFromJson(@NotNull JsonObject jsonObject) throws IllegalArgumentException
+	{
+		Map<String, Object> args = SerializationUtils.createDefaultBuilder().fromJson(jsonObject, Map.class);
+		return deserializeStack(args);
+	}
+
+	@Override
+	public byte[] serializeEntity(Entity entity)
+	{
+		// TODO Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public byte @NotNull [] serializeEntity(@NotNull Entity entity, @NotNull EntitySerializationFlag... entitySerializationFlags)
+	{
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public Entity deserializeEntity(byte[] data, World world)
+	{
+		return UnsafeValues.super.deserializeEntity(data, world);
+	}
+
+	@Override
+	public Entity deserializeEntity(byte[] data, World world, boolean preserveUUID)
+	{
+		// TODO Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public @NotNull Entity deserializeEntity(byte @NotNull [] bytes, @NotNull World world, boolean b, boolean b1)
+	{
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	@ApiStatus.Internal
+	@Deprecated(since = "1.20.2", forRemoval = true)
+	public PotionType.InternalPotionData getInternalPotionData(NamespacedKey key)
+	{
+		return new InternalPotionDataMock(key);
+	}
+
+	@Override
+	@ApiStatus.Internal
+	public String get(Class<?> aClass, String s)
+	{
+		// TODO Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public <B extends org.bukkit.Keyed> B get(RegistryKey<B> registryKey, NamespacedKey namespacedKey)
+	{
+		return RegistryAccess.registryAccess().getRegistry(registryKey).get(namespacedKey);
+	}
+
+	@Override
+	public int nextEntityId(World world)
+	{
+		// TODO Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public @NotNull String getMainLevelName()
+	{
+		return "world"; // TODO: Allow this to be changed when server properties are implemented.
+	}
+
+	@Override
+	public int getProtocolVersion()
+	{
+		// TODO Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public @NotNull ItemStack deserializeStack(@NotNull Map<String, Object> args)
+	{
+		return ItemStackMock.deserializeStack(args);
+	}
+
+	@Override
+	public @NotNull ItemStack deserializeItemHover(HoverEvent.@NotNull ShowItem showItem)
+	{
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public Material getMaterial(String material, int version)
+	{
+		return Material.getMaterial(material);
+	}
+
+
+}

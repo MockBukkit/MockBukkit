@@ -216,3 +216,6 @@ kls_database.db
 metaminer/bin/
 metaminer/run
 metaminer/build
+
+# Per-version compiled TestPlugin jars
+versions/*/extra/

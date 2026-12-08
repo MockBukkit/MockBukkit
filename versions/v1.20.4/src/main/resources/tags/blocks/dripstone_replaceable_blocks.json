@@ -1,0 +1,11 @@
+{
+    "replace": false,
+    "values": [
+        "minecraft:andesite",
+        "minecraft:deepslate",
+        "minecraft:diorite",
+        "minecraft:stone",
+        "minecraft:tuff",
+        "minecraft:granite"
+    ]
+}

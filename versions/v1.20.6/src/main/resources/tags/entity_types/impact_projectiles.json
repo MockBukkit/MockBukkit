@@ -1,0 +1,15 @@
+{
+    "replace": false,
+    "values": [
+        "minecraft:fireball",
+        "minecraft:egg",
+        "minecraft:wither_skull",
+        "minecraft:firework_rocket",
+        "minecraft:small_fireball",
+        "minecraft:arrow",
+        "minecraft:snowball",
+        "minecraft:trident",
+        "minecraft:dragon_fireball",
+        "minecraft:spectral_arrow"
+    ]
+}

@@ -3,9 +3,23 @@ name: Publish
 on:
   workflow_call:
     inputs:
+      module:
+        required: true
+        type: string
+      java_version:
+        required: true
+        type: string
       version:
         required: true
         type: string
+      tag:
+        required: false
+        type: string
+        default: ''
+      pr_number:
+        required: false
+        type: string
+        default: ''
     secrets:
       OSSRH_USERNAME:
         required: true
@@ -17,39 +31,86 @@ on:
         required: true
   workflow_dispatch:
     inputs:
+      module:
+        required: true
+        type: string
+        description: "Version module name (e.g. v26.3, v1.21.11)"
       version:
         required: true
         type: string
-        description: "The version to publish (no v prefix)"
+        description: "The version to publish (no v prefix, e.g. 4.121.0)"
+      java_version:
+        required: false
+        type: string
+        default: ''
+        description: "Optional JDK override (defaults to module gradle.properties)"
 
 permissions:
   contents: read
 
 jobs:
-  build:
+  publish:
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 30
+    permissions:
+      contents: write
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up JDK 25
+      - name: Resolve module JDK version
+        id: jdk
+        env:
+          MOD: ${{ inputs.module }}
+          OVERRIDE: ${{ inputs.java_version }}
+        run: |
+          if [[ -n "$OVERRIDE" ]]; then
+            echo "version=$OVERRIDE" >> "$GITHUB_OUTPUT"
+          else
+            VER=$(grep -E '^java\.version=' "versions/$MOD/gradle.properties" | cut -d= -f2 | tr -d '[:space:]')
+            echo "version=${VER:-25}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up JDK ${{ steps.jdk.outputs.version }}
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          java-version: 25
+          java-version: ${{ steps.jdk.outputs.version }}
           distribution: 'temurin'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
+      - name: Read Paper details
+        id: paper-version
+        if: ${{ inputs.tag != '' }}
+        run: |
+          {
+            echo "paper_details<<PAPER_DETAILS_EOF"
+            ./gradlew -Pmockbukkit.versions=${{ inputs.module }} :${{ inputs.module }}:printPaperDetails --quiet --console=plain | grep '^Paper'
+            echo "PAPER_DETAILS_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Push scoped tag
+        uses: actions-ecosystem/action-push-tag@6e82caefe706f5a729e354df7443dc82f98a414f # v1.0.0
+        if: ${{ inputs.tag != '' }}
+        with:
+          tag: ${{ inputs.tag }}
+          message: |
+            ${{ inputs.tag }}
+            Module: ${{ inputs.module }}
+            Triggered by: PR #${{ inputs.pr_number }}
+            Commit: ${{ github.sha }}
+            ---
+            ${{ steps.paper-version.outputs.paper_details }}
+
       - name: Assemble artifacts
-        run: ./gradlew assemble --refresh-dependencies
+        run: ./gradlew -Pmockbukkit.versions=${{ inputs.module }} :${{ inputs.module }}:assemble --refresh-dependencies
 
       - name: Run unit tests
-        run: ./gradlew test
+        run: ./gradlew -Pmockbukkit.versions=${{ inputs.module }} :${{ inputs.module }}:test
 
       - name: Publish
-        run: ./gradlew publishAndReleaseToMavenCentral --no-configuration-cache -Pmockbukkit.version=${{ inputs.version }}
+        run: ./gradlew -Pmockbukkit.versions=${{ inputs.module }} :${{ inputs.module }}:publishAndReleaseToMavenCentral --no-configuration-cache -Pmockbukkit.version=${{ inputs.version }}
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.OSSRH_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.OSSRH_TOKEN }}

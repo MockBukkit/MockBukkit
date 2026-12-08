@@ -1,0 +1,11 @@
+{
+    "replace": false,
+    "values": [
+        "minecraft:sculk_vein",
+        "minecraft:pink_petals",
+        "minecraft:glow_lichen",
+        "minecraft:powder_snow",
+        "minecraft:lily_pad",
+        "minecraft:small_amethyst_bud"
+    ]
+}
