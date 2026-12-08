@@ -21,7 +21,7 @@ import java.util.logging.Level;
 public class MockBukkit
 {
 
-	static final String PAPER_API_FULL_VERSION = "{paper.api.full-version}";
+	static final String PAPER_API_FULL_VERSION = BuildParameters.PAPER_API_FULL_VERSION;
 
 	private static @Nullable ServerMock mock = null;
 
