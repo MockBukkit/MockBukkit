@@ -49,7 +49,9 @@ tasks {
 	}
 
 	processResources {
-		filesMatching("**/plugin.yml") { expand("version" to project.version) }
+		val ver = project.version.toString()
+		inputs.property("version", ver)
+		filesMatching("**/plugin.yml") { expand("version" to ver) }
 	}
 
 	test {
