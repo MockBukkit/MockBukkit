@@ -169,6 +169,36 @@ mavenPublishing {
 				url.set("https://github.com/MockBukkit/MockBukkit/blob/main/LICENSE")
 			}
 		}
+		developers {
+			developer {
+				id.set("seeseemelk")
+				name.set("Sebastiaan de Schaetzen")
+				email.set("sebastiaan.de.schaetzen@gmail.com")
+			}
+			developer {
+				id.set("thebusybiscuit")
+				name.set("TheBusyBiscuit")
+			}
+			developer {
+				id.set("insprill")
+				name.set("Pierce Thompson")
+				email.set("pierce@insprill.net")
+			}
+			developer {
+				id.set("thelooter")
+				name.set("Eve Kolb")
+				email.set("me@thelooter.de")
+			}
+			developer {
+				id.set("thorinwasher")
+				name.set("Hjalmar Gunnarsson")
+				email.set("officialhjalmar.gunnarsson@outlook.com")
+			}
+			developer {
+				id.set("4everTheOne")
+				name.set("Afonso Oliveira")
+			}
+		}
 		scm {
 			connection.set("scm:git:git://github.com/MockBukkit/MockBukkit.git")
 			developerConnection.set("scm:git:ssh://github.com:MockBukkit/MockBukkit.git")
