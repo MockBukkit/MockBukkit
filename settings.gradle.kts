@@ -24,7 +24,7 @@ fun setting(key: String, default: String? = null): String? {
 		?: default
 }
 
-val defaultVersion = setting("mockbukkit.defaultVersion", "v26.3")!!
+val defaultVersion = setting("mockbukkit.defaultVersion", "all")!!
 val requested = setting("mockbukkit.versions", defaultVersion)!!
 val includeAll = requested.equals("all", ignoreCase = true)
 val selectedVersions = if (includeAll) {
