@@ -30,6 +30,7 @@ val generateBuildProperties = moduleProp("mockbukkit.build-properties", "false")
 val artifactId = moduleProp("mockbukkit.artifact-id", "mockbukkit-v$paperApiVersion")
 val automaticModuleName = moduleProp("mockbukkit.module-name", "be.seeseemelk.mockbukkit")
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
+val gitShortSha = gradle.extra["gitShortSha"] as? String ?: "unknown"
 
 group = "org.mockbukkit.mockbukkit"
 version = getFullVersion()
@@ -76,14 +77,19 @@ configurations.named(testPluginSourceSet.compileOnlyConfigurationName) {
 }
 
 val testPluginJar = tasks.register<Jar>("testPluginJar") {
+	val srcPluginYml = rootProject.file("extra/TestPlugin/src/main/resources/plugin.yml")
+	val outPluginYml = project.file("extra/TestPlugin/src/main/resources/plugin.yml")
+	val outLegacyJar = project.file("extra/TestPlugin/TestPlugin.jar")
+	val builtJar = archiveFile
 	from(testPluginSourceSet.output)
 	archiveFileName.set("TestPlugin.jar")
 	destinationDirectory.set(project.file("extra/TestPlugin/build/libs"))
+	inputs.file(srcPluginYml)
+	outputs.files(outPluginYml, outLegacyJar)
 	doLast {
-		archiveFile.get().asFile.copyTo(project.file("extra/TestPlugin/TestPlugin.jar"), overwrite = true)
-		val dst = project.file("extra/TestPlugin/src/main/resources/plugin.yml")
-		dst.parentFile.mkdirs()
-		rootProject.file("extra/TestPlugin/src/main/resources/plugin.yml").copyTo(dst, overwrite = true)
+		builtJar.get().asFile.copyTo(outLegacyJar, overwrite = true)
+		outPluginYml.parentFile.mkdirs()
+		srcPluginYml.copyTo(outPluginYml, overwrite = true)
 	}
 }
 
@@ -97,11 +103,15 @@ java {
 tasks {
 	if (generateBuildProperties) {
 		processResources {
+			val buildPropsFile = layout.buildDirectory.file("resources/main/build.properties")
+			val apiFull = paperApiFullVersion
+			inputs.property("paperApiFullVersion", apiFull)
+			outputs.file(buildPropsFile)
 			doLast {
-				val out = layout.buildDirectory.file("resources/main/build.properties").get().asFile
+				val out = buildPropsFile.get().asFile
 				out.parentFile.mkdirs()
 				Properties().apply {
-					setProperty("full-api-version", paperApiFullVersion)
+					setProperty("full-api-version", apiFull)
 				}.let { props ->
 					out.writer().use { props.store(it, null) }
 				}
@@ -183,12 +193,6 @@ fun getFullVersion(): String {
 	return if (isAction()) {
 		moduleProp("mockbukkit.version", "")
 	} else {
-		"dev-${run("git", "rev-parse", "--verify", "--short", "HEAD")}"
+		"dev-$gitShortSha"
 	}
-}
-
-fun run(vararg cmd: String): String {
-	return providers.exec {
-		commandLine(*cmd)
-	}.standardOutput.asText.get().trim()
 }

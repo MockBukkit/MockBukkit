@@ -222,3 +222,4 @@ versions/*/extra/
 
 # Local per-developer Gradle overrides (e.g. mockbukkit.versions, mockbukkit.includeMetaminer)
 local.properties
+versions/*/metaminer/run/

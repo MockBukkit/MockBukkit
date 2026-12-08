@@ -50,4 +50,4 @@ jobs:
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       - name: Run checkstyle for ${{ matrix.module }}
-        run: ./gradlew -Pmockbukkit.versions=${{ matrix.module }} :${{ matrix.module }}:checkstyleMain :${{ matrix.module }}:checkstyleTest --refresh-dependencies
+        run: ./gradlew -Pmockbukkit.versions=${{ matrix.module }} :${{ matrix.module }}:checkstyleMain :${{ matrix.module }}:checkstyleTest

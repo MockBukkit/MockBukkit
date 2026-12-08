@@ -17,37 +17,39 @@ idea {
 }
 
 fun registerSequentialMetaminerTask(name: String, description: String, taskSuffix: String) {
+	@Suppress("UNCHECKED_CAST")
+	val included = gradle.extra["includedVersions"] as? Set<String> ?: emptySet()
+	val targetNames = file("versions")
+		.listFiles { f ->
+			f.isDirectory &&
+				(included.isEmpty() || f.name in included) &&
+				File(f, "metaminer/build.gradle.kts").exists()
+		}
+		?.map { it.name }
+		?.sorted()
+		?: emptyList()
+	val rootDir = rootProject.projectDir
+
 	tasks.register(name) {
 		group = "mockbukkit"
 		this.description = description
 		doLast {
 			val gradlew = if (System.getProperty("os.name").lowercase().contains("win")) "gradlew.bat" else "./gradlew"
-			@Suppress("UNCHECKED_CAST")
-			val included = gradle.extra["includedVersions"] as? Set<String> ?: emptySet()
-			val targets = file("versions")
-				.listFiles { f ->
-					f.isDirectory &&
-						(included.isEmpty() || f.name in included) &&
-						File(f, "metaminer/build.gradle.kts").exists()
-				}
-				?.sortedBy { it.name }
-				?: emptyList()
-
-			targets.forEach { dir ->
-				val targetTask = ":${dir.name}:$taskSuffix"
-				logger.lifecycle("=== Running $targetTask (${dir.name}) ===")
+			targetNames.forEach { modName ->
+				val targetTask = ":$modName:$taskSuffix"
+				logger.lifecycle("=== Running $targetTask ($modName) ===")
 				val proc = ProcessBuilder(
 					gradlew,
-					"-Pmockbukkit.versions=${dir.name}",
+					"-Pmockbukkit.versions=$modName",
 					"-Pmockbukkit.includeMetaminer=true",
 					targetTask
 				)
-					.directory(rootProject.projectDir)
+					.directory(rootDir)
 					.inheritIO()
 					.start()
 				val exit = proc.waitFor()
 				if (exit != 0) {
-					error("$targetTask failed for ${dir.name} (exit code $exit)")
+					error("$targetTask failed for $modName (exit code $exit)")
 				}
 			}
 		}

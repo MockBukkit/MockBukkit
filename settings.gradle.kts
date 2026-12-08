@@ -12,6 +12,21 @@ plugins {
 
 rootProject.name = "MockBukkit"
 
+// Compute git metadata once per build instead of spawning git per subproject
+fun gitExec(vararg args: String, fallback: String = ""): String {
+	return runCatching {
+		providers.exec {
+			commandLine("git", *args)
+		}.standardOutput.asText.get().trim()
+	}.getOrDefault(fallback)
+}
+
+gradle.extra["gitShortSha"] = gitExec("rev-parse", "--verify", "--short", "HEAD", fallback = "unknown")
+gradle.extra["gitSha"] = gitExec("rev-parse", "HEAD", fallback = "unknown")
+gradle.extra["gitBranch"] = gitExec("rev-parse", "--abbrev-ref", "HEAD", fallback = "unknown")
+val commitEpochSec = gitExec("show", "-s", "--format=%ct", "HEAD", fallback = "0").toLongOrNull() ?: 0L
+gradle.extra["gitCommitTimeMs"] = (commitEpochSec * 1000L).toString()
+
 // Load optional gitignored local.properties for per-developer overrides
 val localProps = java.util.Properties().apply {
 	val f = file("local.properties")

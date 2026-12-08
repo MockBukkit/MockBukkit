@@ -59,7 +59,7 @@ jobs:
             TASKS="$TASKS :${{ matrix.module }}:metaminer:test"
             EXTRA_ARGS="-Pmockbukkit.includeMetaminer=true"
           fi
-          ./gradlew -Pmockbukkit.versions=${{ matrix.module }} $EXTRA_ARGS $TASKS --refresh-dependencies
+          ./gradlew -Pmockbukkit.versions=${{ matrix.module }} $EXTRA_ARGS $TASKS
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
