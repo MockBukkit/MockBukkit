@@ -138,3 +138,4 @@ jobs:
       OSSRH_TOKEN: ${{ secrets.OSSRH_TOKEN }}
       KEY_PASS: ${{ secrets.KEY_PASS }}
       PRIV_KEY: ${{ secrets.PRIV_KEY }}
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
