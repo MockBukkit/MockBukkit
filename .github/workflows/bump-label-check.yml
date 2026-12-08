@@ -2,7 +2,7 @@ name: Check PR has release/* label
 
 on:
   pull_request:
-    branches: [ main ]
+    branches: [ main, minecraft/v* ]
     types:
       - opened
       - reopened
