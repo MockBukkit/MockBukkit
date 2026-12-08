@@ -149,6 +149,20 @@ jacoco {
 }
 
 tasks {
+	if (!project.file("src/main/java-templates").exists()) {
+		processResources {
+			doLast {
+				val out = layout.buildDirectory.file("resources/main/build.properties").get().asFile
+				out.parentFile.mkdirs()
+				Properties().apply {
+					setProperty("full-api-version", paperApiFullVersion)
+				}.let { props ->
+					out.writer().use { props.store(it, null) }
+				}
+			}
+		}
+	}
+
 	jar {
 		manifest {
 			attributes(
