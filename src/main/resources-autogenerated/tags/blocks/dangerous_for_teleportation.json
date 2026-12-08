@@ -4,12 +4,14 @@
 		"minecraft:cactus",
 		"minecraft:campfire",
 		"minecraft:fire",
+		"minecraft:icicle",
 		"minecraft:lava_cauldron",
 		"minecraft:magma_block",
 		"minecraft:pointed_dripstone",
 		"minecraft:powder_snow",
 		"minecraft:soul_campfire",
 		"minecraft:soul_fire",
+		"minecraft:sulfur_spike",
 		"minecraft:sweet_berry_bush",
 		"minecraft:wither_rose"
 	]

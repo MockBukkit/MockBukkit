@@ -1261,6 +1261,14 @@
 		}
 	},
 	"minecraft:bricks": {},
+	"minecraft:brittle_ice": {
+		"allowedStates": {
+			"maxAge": "3"
+		},
+		"defaultStates": {
+			"age": "0"
+		}
+	},
 	"minecraft:brown_banner": {
 		"allowedStates": {},
 		"defaultStates": {
@@ -1480,6 +1488,46 @@
 		}
 	},
 	"minecraft:calcite": {},
+	"minecraft:calcite_pillar": {
+		"allowedStates": {},
+		"defaultStates": {
+			"axis": "y"
+		}
+	},
+	"minecraft:calcite_slab": {
+		"allowedStates": {},
+		"defaultStates": {
+			"type": "bottom",
+			"waterlogged": false
+		}
+	},
+	"minecraft:calcite_stairs": {
+		"allowedStates": {
+			"faces": [
+				"EAST",
+				"NORTH",
+				"SOUTH",
+				"WEST"
+			]
+		},
+		"defaultStates": {
+			"facing": "north",
+			"half": "bottom",
+			"shape": "straight",
+			"waterlogged": false
+		}
+	},
+	"minecraft:calcite_wall": {
+		"allowedStates": {},
+		"defaultStates": {
+			"east": "none",
+			"north": "none",
+			"south": "none",
+			"up": true,
+			"waterlogged": false,
+			"west": "none"
+		}
+	},
 	"minecraft:calibrated_sculk_sensor": {
 		"allowedStates": {
 			"faces": [
@@ -1836,11 +1884,13 @@
 	"minecraft:chiseled_copper": {},
 	"minecraft:chiseled_deepslate": {},
 	"minecraft:chiseled_nether_bricks": {},
+	"minecraft:chiseled_packed_ice": {},
 	"minecraft:chiseled_polished_blackstone": {},
 	"minecraft:chiseled_quartz_block": {},
 	"minecraft:chiseled_red_sandstone": {},
 	"minecraft:chiseled_resin_bricks": {},
 	"minecraft:chiseled_sandstone": {},
+	"minecraft:chiseled_soulshale": {},
 	"minecraft:chiseled_stone_bricks": {},
 	"minecraft:chiseled_sulfur": {},
 	"minecraft:chiseled_tuff": {},
@@ -4023,6 +4073,31 @@
 		}
 	},
 	"minecraft:ice": {},
+	"minecraft:ice_crystal": {
+		"allowedStates": {
+			"faces": [
+				"DOWN",
+				"EAST",
+				"NORTH",
+				"SOUTH",
+				"UP",
+				"WEST"
+			]
+		},
+		"defaultStates": {
+			"facing": "up",
+			"waterlogged": false
+		}
+	},
+	"minecraft:icicle": {
+		"allowedStates": {},
+		"defaultStates": {
+			"attached": false,
+			"thickness": "tip",
+			"vertical_direction": "up",
+			"waterlogged": false
+		}
+	},
 	"minecraft:infested_chiseled_stone_bricks": {},
 	"minecraft:infested_cobblestone": {},
 	"minecraft:infested_cracked_stone_bricks": {},
@@ -4117,7 +4192,8 @@
 	"minecraft:jukebox": {
 		"allowedStates": {},
 		"defaultStates": {
-			"has_record": false
+			"has_record": false,
+			"playlist_mode": false
 		}
 	},
 	"minecraft:jungle_button": {
@@ -6077,6 +6153,41 @@
 		}
 	},
 	"minecraft:packed_ice": {},
+	"minecraft:packed_ice_brick_slab": {
+		"allowedStates": {},
+		"defaultStates": {
+			"type": "bottom",
+			"waterlogged": false
+		}
+	},
+	"minecraft:packed_ice_brick_stairs": {
+		"allowedStates": {
+			"faces": [
+				"EAST",
+				"NORTH",
+				"SOUTH",
+				"WEST"
+			]
+		},
+		"defaultStates": {
+			"facing": "north",
+			"half": "bottom",
+			"shape": "straight",
+			"waterlogged": false
+		}
+	},
+	"minecraft:packed_ice_brick_wall": {
+		"allowedStates": {},
+		"defaultStates": {
+			"east": "none",
+			"north": "none",
+			"south": "none",
+			"up": true,
+			"waterlogged": false,
+			"west": "none"
+		}
+	},
+	"minecraft:packed_ice_bricks": {},
 	"minecraft:packed_mud": {},
 	"minecraft:pale_hanging_moss": {
 		"allowedStates": {},
@@ -6691,6 +6802,76 @@
 		}
 	},
 	"minecraft:polished_blackstone_wall": {
+		"allowedStates": {},
+		"defaultStates": {
+			"east": "none",
+			"north": "none",
+			"south": "none",
+			"up": true,
+			"waterlogged": false,
+			"west": "none"
+		}
+	},
+	"minecraft:polished_calcite": {},
+	"minecraft:polished_calcite_brick_slab": {
+		"allowedStates": {},
+		"defaultStates": {
+			"type": "bottom",
+			"waterlogged": false
+		}
+	},
+	"minecraft:polished_calcite_brick_stairs": {
+		"allowedStates": {
+			"faces": [
+				"EAST",
+				"NORTH",
+				"SOUTH",
+				"WEST"
+			]
+		},
+		"defaultStates": {
+			"facing": "north",
+			"half": "bottom",
+			"shape": "straight",
+			"waterlogged": false
+		}
+	},
+	"minecraft:polished_calcite_brick_wall": {
+		"allowedStates": {},
+		"defaultStates": {
+			"east": "none",
+			"north": "none",
+			"south": "none",
+			"up": true,
+			"waterlogged": false,
+			"west": "none"
+		}
+	},
+	"minecraft:polished_calcite_bricks": {},
+	"minecraft:polished_calcite_slab": {
+		"allowedStates": {},
+		"defaultStates": {
+			"type": "bottom",
+			"waterlogged": false
+		}
+	},
+	"minecraft:polished_calcite_stairs": {
+		"allowedStates": {
+			"faces": [
+				"EAST",
+				"NORTH",
+				"SOUTH",
+				"WEST"
+			]
+		},
+		"defaultStates": {
+			"facing": "north",
+			"half": "bottom",
+			"shape": "straight",
+			"waterlogged": false
+		}
+	},
+	"minecraft:polished_calcite_wall": {
 		"allowedStates": {},
 		"defaultStates": {
 			"east": "none",
@@ -8132,6 +8313,41 @@
 		}
 	},
 	"minecraft:snow_block": {},
+	"minecraft:snow_brick_slab": {
+		"allowedStates": {},
+		"defaultStates": {
+			"type": "bottom",
+			"waterlogged": false
+		}
+	},
+	"minecraft:snow_brick_stairs": {
+		"allowedStates": {
+			"faces": [
+				"EAST",
+				"NORTH",
+				"SOUTH",
+				"WEST"
+			]
+		},
+		"defaultStates": {
+			"facing": "north",
+			"half": "bottom",
+			"shape": "straight",
+			"waterlogged": false
+		}
+	},
+	"minecraft:snow_brick_wall": {
+		"allowedStates": {},
+		"defaultStates": {
+			"east": "none",
+			"north": "none",
+			"south": "none",
+			"up": true,
+			"waterlogged": false,
+			"west": "none"
+		}
+	},
+	"minecraft:snow_bricks": {},
 	"minecraft:soul_campfire": {
 		"allowedStates": {
 			"faces": [
