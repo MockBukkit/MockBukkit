@@ -52,4 +52,5 @@ jobs:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
       - name: Run checkstyle for ${{ matrix.module }}
+        if: matrix.has_checkstyle == true
         run: ./gradlew -Pmockbukkit.versions=${{ matrix.module }} :${{ matrix.module }}:checkstyleMain :${{ matrix.module }}:checkstyleTest

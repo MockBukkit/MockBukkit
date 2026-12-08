@@ -214,7 +214,8 @@ tasks {
 					"implNote:a:Implementation Note:"
 				)
 				addBooleanOption("Xdoclint:all,-missing", true)
-				links("https://jd.papermc.io/paper/$paperApiVersion")
+				val jdVersion = paperApiVersion.split(".").take(2).joinToString(".")
+				links("https://jd.papermc.io/paper/$jdVersion")
 			}
 		}
 	}

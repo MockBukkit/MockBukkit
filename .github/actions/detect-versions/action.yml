@@ -52,10 +52,12 @@ runs:
 
         def module_entry(mod_dir: Path) -> dict:
             props = read_props(mod_dir / "gradle.properties")
+            build_script = (mod_dir / "build.gradle.kts").read_text() if (mod_dir / "build.gradle.kts").exists() else ""
             return {
                 "module": mod_dir.name,
                 "java": props.get("java.version", "25"),
                 "has_metaminer": (mod_dir / "metaminer" / "build.gradle.kts").exists(),
+                "has_checkstyle": "mockbukkit.version-module" in build_script,
                 "artifact_id": props.get("mockbukkit.artifact-id", f"mockbukkit-{mod_dir.name}"),
                 "seed_version": props.get("mockbukkit.seed-version", "0.0.0"),
                 "auto_port": props.get("auto.port", "false").lower() == "true",

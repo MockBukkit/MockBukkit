@@ -146,12 +146,29 @@ tasks {
 		}
 	}
 
+	javadoc {
+		options {
+			(options as? StandardJavadocDocletOptions)?.apply {
+				encoding = "UTF-8"
+				addStringOption("Xdoclint:none", "-quiet")
+			}
+		}
+	}
+
 	test {
 		dependsOn(testPluginJar)
 		if (junitMode == "junit5") {
 			useJUnitPlatform()
 		} else {
 			useJUnit()
+		}
+	}
+
+	jacocoTestReport {
+		dependsOn(test)
+		reports {
+			xml.required.set(true)
+			html.required.set(true)
 		}
 	}
 }

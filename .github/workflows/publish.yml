@@ -87,12 +87,18 @@ jobs:
       - name: Read Paper details
         id: paper-version
         if: ${{ inputs.tag != '' }}
+        env:
+          MOD: ${{ inputs.module }}
         run: |
-          {
-            echo "paper_details<<PAPER_DETAILS_EOF"
-            ./gradlew -Pmockbukkit.versions=${{ inputs.module }} :${{ inputs.module }}:printPaperDetails --quiet --console=plain | grep '^Paper'
-            echo "PAPER_DETAILS_EOF"
-          } >> "$GITHUB_OUTPUT"
+          if grep -q 'mockbukkit.version-module' "versions/$MOD/build.gradle.kts"; then
+            {
+              echo "paper_details<<PAPER_DETAILS_EOF"
+              ./gradlew -Pmockbukkit.versions="$MOD" ":$MOD:printPaperDetails" --quiet --console=plain | grep '^Paper'
+              echo "PAPER_DETAILS_EOF"
+            } >> "$GITHUB_OUTPUT"
+          else
+            echo "paper_details=" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Push scoped tag
         uses: actions-ecosystem/action-push-tag@6e82caefe706f5a729e354df7443dc82f98a414f # v1.0.0
