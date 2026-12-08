@@ -1,7 +1,5 @@
 package io.papermc.paper.datacomponent.item.consumable;
 
-import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
 import org.bukkit.Sound;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,7 +26,7 @@ class ConsumableTypesBridgeMockTest
 	@Test
 	void givenPlaySound()
 	{
-		NamespacedKey key = Registry.SOUNDS.getKey(Sound.AMBIENT_CAVE);
+		Sound key = Sound.AMBIENT_CAVE;
 		assertNotNull(key);
 
 		ConsumeEffect.PlaySound actual = bridge.playSoundEffect(key);

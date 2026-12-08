@@ -1,6 +1,5 @@
 package org.mockbukkit.mockbukkit.block;
 
-import com.destroystokyo.paper.block.BlockSoundGroup;
 import com.google.common.base.Preconditions;
 import org.bukkit.Chunk;
 import org.bukkit.FluidCollisionMode;
@@ -131,7 +130,7 @@ public class BlockMock implements Block
 	}
 
 	@Override
-	@Deprecated(since = "1.6.2")
+	@Deprecated(since = "1.6.2", forRemoval = true)
 	public byte getData()
 	{
 		return data;
@@ -432,15 +431,6 @@ public class BlockMock implements Block
 	}
 
 	@Override
-	@Deprecated(forRemoval = true)
-	public @NotNull BlockSoundGroup getSoundGroup()
-	{
-		// TODO Auto-generated method stub
-		throw new UnimplementedOperationException();
-
-	}
-
-	@Override
 	public @NotNull SoundGroup getBlockSoundGroup()
 	{
 		// TODO Auto-generated method stub
@@ -451,8 +441,7 @@ public class BlockMock implements Block
 	@Deprecated(forRemoval = true)
 	public @NotNull String getTranslationKey()
 	{
-		// TODO Auto-generated method stub
-		throw new UnimplementedOperationException();
+		return this.translationKey();
 	}
 
 	@Override
