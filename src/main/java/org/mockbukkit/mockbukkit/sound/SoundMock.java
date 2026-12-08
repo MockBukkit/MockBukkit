@@ -13,17 +13,18 @@ import org.mockbukkit.mockbukkit.util.OldKeyedEnumMock;
 @NullMarked
 public class SoundMock extends OldKeyedEnumMock<Sound> implements Sound, RegistryElementMock<Sound>
 {
+	private final Key locationKey;
 
-	public SoundMock(String name, int ordinal, NamespacedKey key)
+	public SoundMock(String name, int ordinal, NamespacedKey key, Key locationKey)
 	{
 		super(name, ordinal, key);
+		this.locationKey = locationKey;
 	}
 
 	@Override
 	public Key location()
 	{
-		//TODO: Auto-generated method stub
-		throw new UnimplementedOperationException();
+		return this.locationKey;
 	}
 
 	@Override
@@ -38,8 +39,9 @@ public class SoundMock extends OldKeyedEnumMock<Sound> implements Sound, Registr
 		String name = jsonObject.get("name").getAsString();
 		NamespacedKey key = NamespacedKey.fromString(jsonObject.get("key").getAsString());
 		int ordinal = jsonObject.get("ordinal").getAsInt();
+		NamespacedKey locationKey = NamespacedKey.fromString(jsonObject.get("location").getAsString());
 
-		return new SoundMock(name, ordinal, key);
+		return new SoundMock(name, ordinal, key, locationKey);
 	}
 
 }
