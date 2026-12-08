@@ -59,9 +59,15 @@ dependencies {
 	// General utilities for the project
 	implementation(libs.findLibrary("bytebuddy").get())
 	if (includeBungeeSerializer) {
-		implementation(libs.findLibrary("adventure-platform-bungeecord").get()) {
+		val bungeeVer = moduleProp(
+			"adventure.bungeecord.version",
+			libs.findVersion("adventure-platform-bungeecord").get().requiredVersion
+		)
+		implementation("net.kyori:adventure-platform-bungeecord:$bungeeVer") {
 			exclude("net.kyori", "adventure-platform-api")
 			exclude("net.kyori", "adventure-api")
+			exclude("net.kyori", "adventure-text-serializer-legacy")
+			exclude("net.kyori", "adventure-text-serializer-gson")
 		}
 	}
 
