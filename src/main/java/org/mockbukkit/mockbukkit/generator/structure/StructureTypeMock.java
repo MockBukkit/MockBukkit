@@ -6,8 +6,9 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.generator.structure.StructureType;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
-public class StructureTypeMock extends StructureType
+public class StructureTypeMock extends StructureType implements RegistryElementMock<StructureType>
 {
 
 	private final NamespacedKey key;

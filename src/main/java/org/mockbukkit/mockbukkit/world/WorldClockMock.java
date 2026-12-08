@@ -6,13 +6,14 @@ import io.papermc.paper.world.WorldClock;
 import org.bukkit.NamespacedKey;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 import org.mockbukkit.mockbukkit.util.NbtParser;
 
 /**
  * Mock implementation of a {@link WorldClock}.
  */
 @NullMarked
-public class WorldClockMock implements WorldClock
+public class WorldClockMock implements WorldClock, RegistryElementMock<WorldClock>
 {
 
 	private final NamespacedKey key;

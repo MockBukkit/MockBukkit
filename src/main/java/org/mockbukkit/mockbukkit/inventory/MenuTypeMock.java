@@ -24,6 +24,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
 import java.util.Map;
 
@@ -33,7 +34,7 @@ import java.util.Map;
  * @param <V> The type of {@link InventoryView} this menu type creates.
  * @param <B> The type of {@link InventoryViewBuilder} this menu type uses.
  */
-public class MenuTypeMock<V extends InventoryView, B extends InventoryViewBuilder<V>> implements MenuType.Typed<V, B>
+public class MenuTypeMock<V extends InventoryView, B extends InventoryViewBuilder<V>> implements MenuType.Typed<V, B>, RegistryElementMock<MenuType>
 {
 
 	enum BuilderType

@@ -4,10 +4,12 @@ import com.google.gson.JsonObject;
 import net.kyori.adventure.key.Key;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NullMarked;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 import org.mockbukkit.mockbukkit.util.OldKeyedEnumMock;
 
-public class AttributeMock extends OldKeyedEnumMock<Attribute> implements Attribute
+@NullMarked
+public class AttributeMock extends OldKeyedEnumMock<Attribute> implements Attribute, RegistryElementMock<Attribute>
 {
 
 	private final NamespacedKey key;
@@ -37,26 +39,26 @@ public class AttributeMock extends OldKeyedEnumMock<Attribute> implements Attrib
 	}
 
 	@Override
-	public @NotNull String translationKey()
+	public String translationKey()
 	{
 		return this.translationKey;
 	}
 
 	@Override
 	@Deprecated(forRemoval = true, since = "1.21.3")
-	public @NotNull String getTranslationKey()
+	public String getTranslationKey()
 	{
 		return this.translationKey;
 	}
 
 	@Override
-	public @NotNull Key key()
+	public Key key()
 	{
 		return this.key;
 	}
 
 	@Override
-	public @NotNull Sentiment getSentiment()
+	public Sentiment getSentiment()
 	{
 		return sentiment;
 	}

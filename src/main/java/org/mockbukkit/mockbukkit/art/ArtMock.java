@@ -7,13 +7,15 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import org.bukkit.Art;
 import org.bukkit.NamespacedKey;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NullMarked;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 import org.mockbukkit.mockbukkit.util.OldKeyedEnumMock;
 
 import java.util.Objects;
 
-public class ArtMock extends OldKeyedEnumMock<Art> implements Art
+@NullMarked
+public class ArtMock extends OldKeyedEnumMock<Art> implements Art, RegistryElementMock<Art>
 {
 
 	private final int blockHeight;
@@ -69,6 +71,7 @@ public class ArtMock extends OldKeyedEnumMock<Art> implements Art
 	}
 
 	@Override
+	@Deprecated(since = "1.6.2", forRemoval = true)
 	public int getId()
 	{
 		return this.id;
@@ -87,14 +90,14 @@ public class ArtMock extends OldKeyedEnumMock<Art> implements Art
 	}
 
 	@Override
-	public @NotNull Key assetId()
+	public Key assetId()
 	{
 		return this.assetId;
 	}
 
 	@Override
 	@Deprecated(since = "1.21", forRemoval = true)
-	public @NotNull Key key()
+	public Key key()
 	{
 		return this.key;
 	}

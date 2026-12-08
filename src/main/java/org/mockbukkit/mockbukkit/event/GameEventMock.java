@@ -7,8 +7,9 @@ import org.bukkit.NamespacedKey;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
-public class GameEventMock extends GameEvent
+public class GameEventMock extends GameEvent implements RegistryElementMock<GameEvent>
 {
 
 	private final NamespacedKey key;
