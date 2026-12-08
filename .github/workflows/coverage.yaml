@@ -54,10 +54,12 @@ jobs:
       - name: Run unit tests for ${{ matrix.module }}
         run: |
           TASKS=":${{ matrix.module }}:jacocoTestReport"
+          EXTRA_ARGS=""
           if [[ "${{ matrix.has_metaminer }}" == "true" ]]; then
             TASKS="$TASKS :${{ matrix.module }}:metaminer:test"
+            EXTRA_ARGS="-Pmockbukkit.includeMetaminer=true"
           fi
-          ./gradlew -Pmockbukkit.versions=${{ matrix.module }} $TASKS --refresh-dependencies
+          ./gradlew -Pmockbukkit.versions=${{ matrix.module }} $EXTRA_ARGS $TASKS --refresh-dependencies
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
