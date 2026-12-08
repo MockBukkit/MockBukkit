@@ -97,6 +97,7 @@ val testPluginJar = tasks.register<Jar>("testPluginJar") {
 	archiveFileName.set("TestPlugin.jar")
 	destinationDirectory.set(project.file("extra/TestPlugin/build/libs"))
 	doLast {
+		archiveFile.get().asFile.copyTo(project.file("extra/TestPlugin/TestPlugin.jar"), overwrite = true)
 		val dst = project.file("extra/TestPlugin/src/main/resources/plugin.yml")
 		dst.parentFile.mkdirs()
 		rootProject.file("extra/TestPlugin/src/main/resources/plugin.yml").copyTo(dst, overwrite = true)
