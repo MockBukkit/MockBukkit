@@ -27,6 +27,8 @@ public abstract class MobMock extends LivingEntityMock implements Mob
 	private boolean aware = true;
 	private boolean leftHanded;
 	private LivingEntity target;
+	private final PathfinderMock pathfinder = new PathfinderMock(this);
+	private boolean persistenceRequired;
 
 	/**
 	 * Constructs a new {@link MobMock} on the provided {@link ServerMock} with a specified {@link UUID}.
@@ -39,11 +41,30 @@ public abstract class MobMock extends LivingEntityMock implements Mob
 		super(server, uuid);
 	}
 
+	/**
+	 * Gets whether this mob is required to persist against normal despawning.
+	 *
+	 * @return {@code true} if this mob is required to persist against normal despawning
+	 */
+	public boolean isPersistenceRequired()
+	{
+		return this.persistenceRequired;
+	}
+
+	/**
+	 * Sets whether this mob is required to persist against normal despawning.
+	 *
+	 * @param persistenceRequired Whether normal despawning should be prevented.
+	 */
+	public void setPersistenceRequired(boolean persistenceRequired)
+	{
+		this.persistenceRequired = persistenceRequired;
+	}
+
 	@Override
 	public @NotNull Pathfinder getPathfinder()
 	{
-		// TODO Auto-generated method stub
-		throw new UnimplementedOperationException();
+		return pathfinder;
 	}
 
 	@Override

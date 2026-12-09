@@ -7,6 +7,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import io.papermc.paper.event.world.WorldGameRuleChangeEvent;
 import io.papermc.paper.world.MoonPhase;
+import io.papermc.paper.world.WorldClocks;
 import org.bukkit.Chunk;
 import org.bukkit.ChunkSnapshot;
 import org.bukkit.Color;
@@ -57,6 +58,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockbukkit.mockbukkit.MockBukkit;
@@ -237,6 +239,28 @@ class WorldMockTest
 
 	@MockBukkitInject
 	private ServerMock server;
+
+	@Test
+	void addEntity_CreatedEntity_AddedAndSpawnEventCalled()
+	{
+		WorldMock world = new WorldMock();
+		Zombie zombie = world.createEntity(new Location(world, 0, 64, 0), Zombie.class);
+		assertFalse(world.getEntities().contains(zombie));
+
+		world.addEntity(zombie);
+
+		assertTrue(world.getEntities().contains(zombie));
+		server.getPluginManager().assertEventFired(CreatureSpawnEvent.class, event -> event.getEntity() == zombie);
+	}
+
+	@Test
+	void addEntity_AlreadyAdded_Throws()
+	{
+		WorldMock world = new WorldMock();
+		Zombie zombie = world.spawn(new Location(world, 0, 64, 0), Zombie.class);
+
+		assertThrows(IllegalArgumentException.class, () -> world.addEntity(zombie));
+	}
 
 	@Test
 	void getBlockAt_StandardWorld_DefaultBlocks()
@@ -682,6 +706,59 @@ class WorldMockTest
 		world.setTime(10000L);
 		assertThat(server.getPluginManager(), hasFiredFilteredEvent(TimeSkipEvent.class, event ->
 				event.getSkipAmount() == 4000L && event.getSkipReason() == TimeSkipEvent.SkipReason.CUSTOM));
+	}
+
+	@Test
+	void setTime_Event_UsesDefaultClock()
+	{
+		WorldMock world = new WorldMock();
+		world.setEnvironment(World.Environment.THE_END);
+		world.setTime(1000L);
+		assertThat(server.getPluginManager(), hasFiredFilteredEvent(TimeSkipEvent.class, event ->
+				event.getClock() == WorldClocks.THE_END));
+	}
+
+	@Test
+	void setTime_GivenWorldWithoutClock_Throws()
+	{
+		WorldMock world = new WorldMock();
+		world.setEnvironment(World.Environment.NETHER);
+		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> world.setTime(1000L));
+		assertEquals("Cannot set time in world without world clock", exception.getMessage());
+	}
+
+	@Test
+	void getTime_GivenWorldWithoutClock_ReturnsZero()
+	{
+		WorldMock world = new WorldMock();
+		world.setTime(6000L);
+		world.setEnvironment(World.Environment.NETHER);
+		assertEquals(0L, world.getFullTime());
+		assertEquals(0L, world.getTime());
+	}
+
+	@Test
+	void getDefaultClock_GivenOverworld()
+	{
+		WorldMock world = new WorldMock();
+		world.setEnvironment(World.Environment.NORMAL);
+		assertEquals(WorldClocks.OVERWORLD, world.getDefaultClock());
+	}
+
+	@Test
+	void getDefaultClock_GivenEnd()
+	{
+		WorldMock world = new WorldMock();
+		world.setEnvironment(World.Environment.THE_END);
+		assertEquals(WorldClocks.THE_END, world.getDefaultClock());
+	}
+
+	@Test
+	void getDefaultClock_GivenNether()
+	{
+		WorldMock world = new WorldMock();
+		world.setEnvironment(World.Environment.NETHER);
+		assertNull(world.getDefaultClock());
 	}
 
 	@Test
@@ -2717,7 +2794,7 @@ class WorldMockTest
 			assertNull(particle.receivers());
 			assertNull(particle.source());
 			assertNull(particle.data());
-			assertTrue(particle.force());
+			assertFalse(particle.force());
 		}
 
 		@Test
@@ -2737,8 +2814,8 @@ class WorldMockTest
 		@Test
 		void spawnParticle_withData_storesData()
 		{
-			String testData = "test_data";
-			world.spawnParticle(Particle.BLOCK, location, 2, testData);
+			Particle.DustOptions testData = new Particle.DustOptions(Color.AQUA, 1);
+			world.spawnParticle(Particle.DUST, location, 2, testData);
 
 			SpawnedParticle particle = world.getSpawnedParticles().getFirst();
 
@@ -2774,17 +2851,19 @@ class WorldMockTest
 		}
 
 		@Test
-		void spawnParticle_withExtra_storesExtra()
+		void spawnParticle_withSpeed_storesExtra()
 		{
 			world.spawnParticle(Particle.DUST, location, 6, 0.1, 0.2, 0.3, 2.5);
 
 			SpawnedParticle particle = world.getSpawnedParticles().getFirst();
 
-			assertEquals(2.5, particle.extra());
+			assertEquals(2.5, particle.speedX());
+			assertEquals(2.5, particle.speedY());
+			assertEquals(2.5, particle.speedZ());
 		}
 
 		@Test
-		void spawnParticle_withExtra_storesExtraObject()
+		void spawnParticle_withSpeed_storesSpeedObject()
 		{
 			Particle.DustOptions testData = new Particle.DustOptions(Color.RED, 1.0f);
 			world.spawnParticle(Particle.DUST, location, 6, 0.1, 0.2, 0.3, testData);
@@ -2796,14 +2875,16 @@ class WorldMockTest
 		}
 
 		@Test
-		void spawnParticle_withExtra_storesExtraAndData()
+		void spawnParticle_withSpeed_storesSpeedAndData()
 		{
 			Particle.DustOptions testData = new Particle.DustOptions(Color.RED, 1.0f);
 			world.spawnParticle(Particle.DUST, location, 6, 0.1, 0.2, 0.3, 1.0, testData);
 
 			SpawnedParticle particle = world.getSpawnedParticles().getFirst();
 
-			assertEquals(1.0, particle.extra());
+			assertEquals(1.0, particle.speedX());
+			assertEquals(1.0, particle.speedY());
+			assertEquals(1.0, particle.speedZ());
 			assertInstanceOf(Particle.DustOptions.class, testData);
 			assertEquals(testData, particle.data());
 		}
@@ -2811,13 +2892,26 @@ class WorldMockTest
 		@Test
 		void spawnParticle_withExtraAndData_storesAll()
 		{
-			Boolean testData = true;
+			Particle.DustOptions testData = new Particle.DustOptions(Color.RED, 1.0f);
 			world.spawnParticle(Particle.DUST, 1, 2, 3, 8, 0.0, 0.0, 0.0, 1.2, testData);
 
 			SpawnedParticle particle = world.getSpawnedParticles().getFirst();
 
-			assertEquals(1.2, particle.extra());
+			assertEquals(1.2, particle.speedX());
+			assertEquals(1.2, particle.speedY());
+			assertEquals(1.2, particle.speedZ());
 			assertEquals(testData, particle.data());
+		}
+
+		@ParameterizedTest
+		@EnumSource(Particle.RandomizationType.class)
+		void spawnParticle_withRandomizationType(Particle.RandomizationType randomizationType)
+		{
+			world.spawnParticle(Particle.DUST, null, null, 0.0, 0.0, 0.0, 1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, null, false, randomizationType);
+
+			SpawnedParticle particle = world.getSpawnedParticles().getFirst();
+
+			assertEquals(randomizationType, particle.randomizationType());
 		}
 
 		@Test
@@ -2827,13 +2921,13 @@ class WorldMockTest
 			Player player2 = server.addPlayer();
 			Player source = server.addPlayer();
 			List<Player> receivers = List.of(player1, player2);
-			String data = "full_test";
+			Particle.DustOptions data = new Particle.DustOptions(Color.RED, 1.0f);
 
-			world.spawnParticle(Particle.EXPLOSION, receivers, source, 100, 200, 300, 10, 0.5, 1.0, 1.5, 3.0, data, false);
+			world.spawnParticle(Particle.DUST, receivers, source, 100, 200, 300, 10, 0.5, 1.0, 1.5, 3.0, data, false);
 
 			SpawnedParticle particle = world.getSpawnedParticles().getFirst();
 
-			assertEquals(Particle.EXPLOSION, particle.particle());
+			assertEquals(Particle.DUST, particle.particle());
 			assertEquals(List.of(player1, player2), particle.receivers());
 			assertEquals(source, particle.source());
 			assertEquals(100, particle.x());
@@ -2843,7 +2937,9 @@ class WorldMockTest
 			assertEquals(0.5, particle.offsetX());
 			assertEquals(1.0, particle.offsetY());
 			assertEquals(1.5, particle.offsetZ());
-			assertEquals(3.0, particle.extra());
+			assertEquals(3.0, particle.speedX());
+			assertEquals(3.0, particle.speedY());
+			assertEquals(3.0, particle.speedZ());
 			assertEquals(data, particle.data());
 			assertFalse(particle.force());
 		}

@@ -2,8 +2,12 @@ package org.mockbukkit.mockbukkit.entity;
 
 import net.kyori.adventure.util.TriState;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Arrow;
+import org.bukkit.entity.Cow;
 import org.bukkit.entity.DragonFireball;
 import org.bukkit.entity.Egg;
 import org.bukkit.entity.EnderPearl;
@@ -25,13 +29,17 @@ import org.bukkit.entity.ThrownPotion;
 import org.bukkit.entity.Trident;
 import org.bukkit.entity.WindCharge;
 import org.bukkit.entity.WitherSkull;
+import org.bukkit.entity.Zombie;
 import org.bukkit.entity.memory.MemoryKey;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
@@ -44,8 +52,8 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.MockBukkitExtension;
 import org.mockbukkit.mockbukkit.MockBukkitInject;
 import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.attribute.AttributesMock;
 import org.mockbukkit.mockbukkit.entity.data.EntityState;
-import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
 import org.mockbukkit.mockbukkit.world.WorldMock;
 
 import java.util.Collection;
@@ -83,6 +91,95 @@ class LivingEntityMockTest
 	{
 		livingEntity.setJumping(true);
 		assertTrue(livingEntity.isJumping());
+	}
+
+	@Test
+	void testRemoveWhenFarAwayDefault()
+	{
+		assertTrue(livingEntity.getRemoveWhenFarAway());
+		assertFalse(server.addPlayer().getRemoveWhenFarAway());
+	}
+
+	@Test
+	void testSetRemoveWhenFarAway()
+	{
+		livingEntity.setRemoveWhenFarAway(false);
+		assertFalse(livingEntity.getRemoveWhenFarAway());
+		assertTrue(livingEntity.isPersistenceRequired());
+
+		livingEntity.setRemoveWhenFarAway(true);
+		assertTrue(livingEntity.getRemoveWhenFarAway());
+		assertFalse(livingEntity.isPersistenceRequired());
+	}
+
+	@Test
+	void testSetRemoveWhenFarAwayNotMob()
+	{
+		PlayerMock player = server.addPlayer();
+		player.setRemoveWhenFarAway(true);
+		assertFalse(player.getRemoveWhenFarAway());
+	}
+
+	@Test
+	void testDamageWithDamageSourceCallsTheEvent()
+	{
+		livingEntity.setHealth(10);
+
+		livingEntity.damage(4, DamageSource.builder(DamageType.GENERIC).build());
+
+		assertEquals(6, livingEntity.getHealth());
+		server.getPluginManager().assertEventFired(EntityDamageEvent.class, event -> event.getEntity() == livingEntity && event.getDamage() == 4);
+	}
+
+	@Test
+	void testDamageWithDamageSourceTakesItsCauseFromItsType()
+	{
+		PlayerMock player = server.addPlayer();
+
+		livingEntity.damage(1, DamageSource.builder(DamageType.FALL).build());
+		livingEntity.damage(1, DamageSource.builder(DamageType.PLAYER_ATTACK).withCausingEntity(player).withDirectEntity(player).build());
+		livingEntity.damage(1, DamageSource.builder(DamageType.ARROW).withCausingEntity(player).withDirectEntity(player).build());
+
+		server.getPluginManager().assertEventFired(EntityDamageEvent.class, event -> event.getCause() == EntityDamageEvent.DamageCause.FALL);
+		server.getPluginManager().assertEventFired(EntityDamageByEntityEvent.class,
+				event -> event.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK && event.getDamager() == player);
+		server.getPluginManager().assertEventFired(EntityDamageByEntityEvent.class,
+				event -> event.getCause() == EntityDamageEvent.DamageCause.PROJECTILE);
+	}
+
+	@Test
+	void testDamageWithDamageSourceCancelled()
+	{
+		livingEntity.setHealth(10);
+		server.getPluginManager().registerEvents(new Listener()
+		{
+			@EventHandler
+			public void onDamage(EntityDamageEvent event)
+			{
+				event.setCancelled(true);
+			}
+		}, MockBukkit.createMockPlugin());
+
+		livingEntity.damage(4, DamageSource.builder(DamageType.GENERIC).build());
+
+		assertEquals(10, livingEntity.getHealth());
+	}
+
+	@Test
+	void testAttackHurtsWithTheAttackDamage()
+	{
+		WorldMock world = server.addSimpleWorld("arena");
+		ZombieMock zombie = (ZombieMock) world.spawn(new Location(world, 0, 64, 0), Zombie.class);
+		CowMock cow = (CowMock) world.spawn(new Location(world, 1, 64, 0), Cow.class);
+		cow.setHealth(10);
+		zombie.registerAttribute(Attribute.ATTACK_DAMAGE);
+		zombie.getAttribute(Attribute.ATTACK_DAMAGE).setBaseValue(3);
+
+		zombie.attack(cow);
+
+		assertEquals(7, cow.getHealth());
+		server.getPluginManager().assertEventFired(EntityDamageByEntityEvent.class,
+				event -> event.getDamager() == zombie && event.getDamageSource().getCausingEntity() == zombie);
 	}
 
 	@Test
@@ -169,15 +266,25 @@ class LivingEntityMockTest
 	}
 
 	@Test
-	void testSetLeashHolder_NonMobAsHolder()
+	void testSetLeashHolder_PlayerHolder()
+	{
+		PlayerMock player = server.addPlayer();
+
+		assertTrue(livingEntity.setLeashHolder(player));
+		assertTrue(livingEntity.isLeashed());
+		assertEquals(player, livingEntity.getLeashHolder());
+	}
+
+	@Test
+	void testSetLeashHolder_NonMobHolder_IsLeashed()
 	{
 		WorldMock world = new WorldMock();
-		// ArmorStand is not a Mob
+		// ArmorStand is not a Mob, but any entity can hold a leash (Paper Leashable)
 		Entity armorStand = world.spawnEntity(new Location(world, 0, 0, 0), EntityType.ARMOR_STAND);
 
 		assertTrue(livingEntity.setLeashHolder(armorStand));
-		// Even though setLeashHolder returns true, isLeashed() returns false for non-Mob holders
-		assertFalse(livingEntity.isLeashed());
+		assertTrue(livingEntity.isLeashed());
+		assertEquals(armorStand, livingEntity.getLeashHolder());
 	}
 
 	@Test
@@ -481,6 +588,21 @@ class LivingEntityMockTest
 	}
 
 	@Test
+	void launchProjectile_AddedToTheWorldWithItsShooter()
+	{
+		WorldMock world = server.addSimpleWorld("world");
+		Location location = livingEntity.getLocation();
+		location.setWorld(world);
+		livingEntity.setLocation(location);
+
+		Snowball snowball = livingEntity.launchProjectile(Snowball.class);
+
+		assertTrue(world.getEntities().contains(snowball));
+		assertEquals(livingEntity, snowball.getShooter());
+		server.getPluginManager().assertEventFired(ProjectileLaunchEvent.class, event -> event.getEntity() == snowball);
+	}
+
+	@Test
 	void launchProjectile_GivenProjectileAndVelocityAsArgument()
 	{
 		@NotNull WorldMock world = server.addSimpleWorld("world");
@@ -637,24 +759,51 @@ class LivingEntityMockTest
 	@Test
 	void getAttribute_WhenAttributeIsNotPresent()
 	{
-		assertNull(this.livingEntity.getAttribute(Attribute.ARMOR));
+		assertNull(this.livingEntity.getAttribute(Attribute.FLYING_SPEED));
 	}
 
 	@Test
-	void attackIsntImplementedYet()
+	void getAttribute_ArmorAndToughness_PresentByDefault()
 	{
-		assertThrows(NullPointerException.class, () -> this.livingEntity.attack(null));
-		assertThrows(UnimplementedOperationException.class, () -> this.livingEntity.attack(this.livingEntity));
+		assertNotNull(this.livingEntity.getAttribute(Attribute.ARMOR));
+		assertEquals(0, this.livingEntity.getAttribute(Attribute.ARMOR).getValue());
+		assertNotNull(this.livingEntity.getAttribute(Attribute.ARMOR_TOUGHNESS));
+		assertEquals(0, this.livingEntity.getAttribute(Attribute.ARMOR_TOUGHNESS).getValue());
 	}
 
 	@Test
 	void testAttack_AsPlayer()
 	{
 		PlayerMock player = server.addPlayer();
+		LivingEntity target = (LivingEntity) player.getWorld().spawnEntity(player.getLocation(), EntityType.CREEPER);
+		target.setHealth(10);
+
+		player.attack(target);
+
+		assertEquals(10 - AttributesMock.getDefaultValue(Attribute.ATTACK_DAMAGE), target.getHealth());
+		server.getPluginManager().assertEventFired(EntityDamageByEntityEvent.class,
+				event -> event.getDamager() == player && event.getDamageSource().getDamageType() == DamageType.PLAYER_ATTACK);
+	}
+
+	@Test
+	void testAttack_OtherWorld()
+	{
+		PlayerMock player = server.addPlayer();
 		WorldMock world = new WorldMock();
 		Entity target = world.spawnEntity(new Location(world, 0, 0, 0), EntityType.CREEPER);
 
-		assertThrows(UnimplementedOperationException.class, () -> player.attack(target));
+		assertThrows(IllegalArgumentException.class, () -> player.attack(target));
+	}
+
+	@Test
+	void testAttack_NotDamageable()
+	{
+		PlayerMock player = server.addPlayer();
+		Entity item = player.getWorld().dropItem(player.getLocation(), new ItemStack(Material.STONE));
+
+		player.attack(item);
+
+		server.getPluginManager().assertEventNotFired(EntityDamageByEntityEvent.class);
 	}
 
 	@Test

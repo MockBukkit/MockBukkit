@@ -4,6 +4,7 @@ import com.destroystokyo.paper.profile.PlayerProfile;
 import com.google.common.io.ByteArrayDataOutput;
 import com.google.common.io.ByteStreams;
 import net.kyori.adventure.bossbar.BossBar;
+import net.kyori.adventure.identity.Identity;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.util.TriState;
@@ -248,6 +249,38 @@ class PlayerMockTest
 	void getUniqueId_Default_CorrectUuid()
 	{
 		assertEquals(uuid, player.getUniqueId());
+	}
+
+	@Test
+	void pointers_name_CorrectName()
+	{
+		assertEquals("player", player.pointers().get(Identity.NAME).get());
+	}
+
+	@Test
+	void pointers_displayName_Default_CorrectName()
+	{
+		assertEquals(Component.text("player"), player.pointers().get(Identity.DISPLAY_NAME).get());
+	}
+
+	@Test
+	void pointers_displayName_setDisplayName()
+	{
+		player.setDisplayName("Custom Display Name");
+		assertEquals("player", player.pointers().get(Identity.NAME).get());
+		assertEquals(Component.text("Custom Display Name"), player.pointers().get(Identity.DISPLAY_NAME).get());
+	}
+
+	@Test
+	void pointers_UUID_Correct()
+	{
+		assertEquals(player.getUniqueId(), player.pointers().get(Identity.UUID).get());
+	}
+
+	@Test
+	void pointers_locale_Correct()
+	{
+		assertEquals(player.locale(), player.pointers().get(Identity.LOCALE).get());
 	}
 
 	@Test
@@ -1189,6 +1222,18 @@ class PlayerMockTest
 		);
 		player.playSound(sound);
 		assertThat(player, SoundReceiverSoundHeardMatcher.hasHeard(sound, audio -> player.getLocation().equals(audio.getLocation())));
+	}
+
+	@Test
+	void testPlaySoundWithSeed_Adventure()
+	{
+		net.kyori.adventure.sound.Sound sound = net.kyori.adventure.sound.Sound.sound()
+				.type(Sound.BLOCK_ANVIL_FALL)
+				.source(net.kyori.adventure.sound.Sound.Source.BLOCK)
+				.seed(42)
+				.build();
+		player.playSound(sound);
+		assertThat(player, SoundReceiverSoundHeardMatcher.hasHeard(sound, audio -> audio.getSeed() == 42));
 	}
 
 	@Test
@@ -2238,6 +2283,43 @@ class PlayerMockTest
 				player.getLocation().equals(audio.getLocation()) && audio.getVolume() == volume
 						&& audio.getPitch() == pitch);
 
+	}
+
+	@Test
+	void testPlaySoundKeyWithEntity()
+	{
+		player.playSound(player, "minecraft:entity.experience_orb.pickup", SoundCategory.PLAYERS, 0.5F, 2);
+
+		assertTrue(player.getHeardSounds().stream().anyMatch(audio -> audio.getSound().equals("minecraft:entity.experience_orb.pickup")
+				&& player.getLocation().equals(audio.getLocation()) && audio.getCategory() == SoundCategory.PLAYERS
+				&& audio.getVolume() == 0.5F && audio.getPitch() == 2));
+	}
+
+	@Test
+	void testPlaySoundKeyWithEntityWithoutCategory()
+	{
+		player.playSound(player, "minecraft:entity.experience_orb.pickup", 1, 1);
+
+		assertTrue(player.getHeardSounds().stream().anyMatch(audio -> audio.getSound().equals("minecraft:entity.experience_orb.pickup")
+				&& audio.getCategory() == SoundCategory.MASTER));
+	}
+
+	@Test
+	void testPlaySoundKeyWithEntityAndSeed()
+	{
+		player.playSound(player, "minecraft:entity.experience_orb.pickup", SoundCategory.PLAYERS, 1, 1, 42);
+
+		assertTrue(player.getHeardSounds().stream().anyMatch(audio -> audio.getSound().equals("minecraft:entity.experience_orb.pickup")
+				&& player.getLocation().equals(audio.getLocation()) && audio.getSeed() == 42));
+	}
+
+	@Test
+	void testPlaySoundWithEntityAndSeed()
+	{
+		player.playSound(player, Sound.ENTITY_SLIME_SQUISH, SoundCategory.PLAYERS, 1, 1, 42);
+
+		player.assertSoundHeard(Sound.ENTITY_SLIME_SQUISH, audio -> player.getLocation().equals(audio.getLocation())
+				&& audio.getCategory() == SoundCategory.PLAYERS && audio.getSeed() == 42);
 	}
 
 	@Test
