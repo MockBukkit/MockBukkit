@@ -6,10 +6,12 @@ import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.TypedKey;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.DialogBase;
+import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import io.papermc.paper.registry.set.RegistrySet;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.jetbrains.annotations.NotNull;
@@ -90,10 +92,41 @@ class DialogMockTest
 
 		assertEquals(notice, noticeDialog.getType());
 		assertEquals(List.of(ok), noticeDialog.getButtons());
-		assertEquals(List.of(back), create(DialogType.dialogList(dialogs).exitAction(back).build()).getButtons());
-		assertTrue(create(DialogType.dialogList(dialogs).build()).getButtons().isEmpty());
 		assertEquals(List.of(back), create(DialogType.serverLinks(back, 2, 150)).getButtons());
 		assertTrue(create(DialogType.serverLinks(null, 2, 150)).getButtons().isEmpty());
+	}
+
+	@Test
+	void getButtons_DialogList_OneButtonPerDialogThenTheExit()
+	{
+		ActionButton back = ActionButton.builder(Component.text("Back")).build();
+		Dialog shop = Dialog.create(factory -> factory.empty().base(DialogBase.builder(Component.text("Shop")).build()).type(DialogType.notice()));
+		Dialog bank = Dialog.create(factory -> factory.empty().base(DialogBase.builder(Component.text("Bank")).externalTitle(Component.text("Go to the bank")).build())
+				.type(DialogType.notice()));
+
+		List<ActionButton> buttons = create(DialogType.dialogList(RegistrySet.valueSet(RegistryKey.DIALOG, List.of(shop, bank))).exitAction(back).buttonWidth(100).build())
+				.getButtons();
+
+		assertEquals(3, buttons.size());
+		assertEquals(Component.text("Shop"), buttons.get(0).label());
+		assertEquals(Component.text("Go to the bank"), buttons.get(1).label());
+		assertEquals(100, buttons.get(0).width());
+		assertEquals(DialogAction.staticAction(ClickEvent.showDialog(shop)), buttons.get(0).action());
+		assertEquals(DialogAction.staticAction(ClickEvent.showDialog(bank)), buttons.get(1).action());
+		assertEquals(back, buttons.get(2));
+	}
+
+	@Test
+	void getButtons_DialogListOfTheRegistry_LabelledByKey()
+	{
+		RegistrySet<Dialog> dialogs = RegistrySet.keySet(RegistryKey.DIALOG, TypedKey.create(RegistryKey.DIALOG, Key.key("server_links")));
+		Dialog serverLinks = RegistryAccess.registryAccess().getRegistry(RegistryKey.DIALOG).get(NamespacedKey.minecraft("server_links"));
+
+		List<ActionButton> buttons = create(DialogType.dialogList(dialogs).build()).getButtons();
+
+		assertEquals(1, buttons.size());
+		assertEquals(Component.text("minecraft:server_links"), buttons.getFirst().label());
+		assertEquals(DialogAction.staticAction(ClickEvent.showDialog(serverLinks)), buttons.getFirst().action());
 	}
 
 	private static DialogMock create(DialogType type)

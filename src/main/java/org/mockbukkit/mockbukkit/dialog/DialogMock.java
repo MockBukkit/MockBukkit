@@ -3,15 +3,23 @@ package org.mockbukkit.mockbukkit.dialog;
 import com.google.common.base.Preconditions;
 import com.google.gson.JsonObject;
 import io.papermc.paper.dialog.Dialog;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.DialogBase;
+import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.type.ConfirmationType;
 import io.papermc.paper.registry.data.dialog.type.DialogListType;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import io.papermc.paper.registry.data.dialog.type.MultiActionType;
 import io.papermc.paper.registry.data.dialog.type.NoticeType;
 import io.papermc.paper.registry.data.dialog.type.ServerLinksType;
+import io.papermc.paper.registry.set.RegistryKeySet;
+import io.papermc.paper.registry.set.RegistryValueSet;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import org.bukkit.NamespacedKey;
 import org.jetbrains.annotations.ApiStatus;
@@ -93,7 +101,9 @@ public class DialogMock implements Dialog
 	}
 
 	/**
-	 * The buttons of the dialog, in the order the client lays them out: its actions, then its exit button.
+	 * The buttons of the dialog, in the order the client lays them out: its actions, then its exit button. The client
+	 * makes the buttons of a dialog list, one per dialog, opening it; the links of a server links dialog open on the
+	 * client only and are left out.
 	 *
 	 * @return The buttons, empty for a dialog of the registry.
 	 */
@@ -116,14 +126,40 @@ public class DialogMock implements Dialog
 				buttons.add(multi.exitAction());
 			}
 		}
-		case DialogListType list when list.exitAction() != null -> buttons.add(list.exitAction());
+		case DialogListType list ->
+		{
+			dialogs(list).forEach(dialog -> buttons.add(listButton(dialog, list.buttonWidth())));
+			if (list.exitAction() != null)
+			{
+				buttons.add(list.exitAction());
+			}
+		}
 		case ServerLinksType links when links.exitAction() != null -> buttons.add(links.exitAction());
 		case null, default ->
 		{
-			// a registry dialog, or a list with no exit button: nothing to click
+			// a registry dialog, or server links with no exit button: nothing to click
 		}
 		}
 		return List.copyOf(buttons);
+	}
+
+	private static Collection<Dialog> dialogs(DialogListType list)
+	{
+		return switch (list.dialogs())
+		{
+		case RegistryKeySet<Dialog> keys -> keys.resolve(RegistryAccess.registryAccess().getRegistry(RegistryKey.DIALOG));
+		case RegistryValueSet<Dialog> values -> values.values();
+		default -> List.of();
+		};
+	}
+
+	private static ActionButton listButton(Dialog dialog, int width)
+	{
+		// As the client: the external title of the dialog, else its title; a dialog of the registry is known by its key only
+		Component label = dialog instanceof DialogMock mock && mock.base != null
+				? Objects.requireNonNullElse(mock.base.externalTitle(), mock.base.title())
+				: Component.text(dialog.getKey().asString());
+		return ActionButton.builder(label).width(width).action(DialogAction.staticAction(ClickEvent.showDialog(dialog))).build();
 	}
 
 }
