@@ -13,6 +13,7 @@ import org.bukkit.MusicInstrument;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
 import org.bukkit.inventory.meta.trim.TrimPattern;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
 
 import java.util.function.Consumer;
@@ -35,23 +36,40 @@ public class InlinedRegistryBuilderProviderMock implements InlinedRegistryBuilde
 	public @NotNull Dialog createDialog(@NotNull Consumer<RegistryBuilderFactory<Dialog, ? extends DialogRegistryEntry.Builder>> value)
 	{
 		Preconditions.checkNotNull(value, "Value cannot be null");
-		DialogRegistryEntryBuilderMock builder = new DialogRegistryEntryBuilderMock();
-		value.accept(new RegistryBuilderFactory<>()
-		{
-			@Override
-			public @NotNull DialogRegistryEntryBuilderMock empty()
-			{
-				return builder;
-			}
+		DialogBuilderFactory factory = new DialogBuilderFactory();
+		value.accept(factory);
+		return factory.requireBuilder().build();
+	}
 
-			@Override
-			public @NotNull DialogRegistryEntryBuilderMock copyFrom(@NotNull TypedKey<Dialog> key)
-			{
-				// The registry's dialogs are known by their keys only
-				throw new UnimplementedOperationException();
-			}
-		});
-		return builder.build();
+	/**
+	 * As Paper: a factory gives a single builder, which the value must ask for.
+	 */
+	private static final class DialogBuilderFactory implements RegistryBuilderFactory<Dialog, DialogRegistryEntryBuilderMock>
+	{
+
+		private @Nullable DialogRegistryEntryBuilderMock builder;
+
+		@Override
+		public @NotNull DialogRegistryEntryBuilderMock empty()
+		{
+			Preconditions.checkState(this.builder == null, "Already created a builder");
+			return this.builder = new DialogRegistryEntryBuilderMock();
+		}
+
+		@Override
+		public @NotNull DialogRegistryEntryBuilderMock copyFrom(@NotNull TypedKey<Dialog> key)
+		{
+			Preconditions.checkState(this.builder == null, "Already created a builder");
+			// The registry's dialogs are known by their keys only
+			throw new UnimplementedOperationException();
+		}
+
+		private @NotNull DialogRegistryEntryBuilderMock requireBuilder()
+		{
+			Preconditions.checkState(this.builder != null, "Builder not created yet");
+			return this.builder;
+		}
+
 	}
 
 	@Override

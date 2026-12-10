@@ -69,6 +69,24 @@ class DialogMockTest
 	}
 
 	@Test
+	void create_TwoBuilders_Throws()
+	{
+		DialogBase base = DialogBase.builder(Component.text("Shop")).build();
+
+		assertThrows(IllegalStateException.class, () -> Dialog.create(factory -> {
+			factory.empty().base(base).type(DialogType.notice());
+			factory.empty();
+		}));
+	}
+
+	@Test
+	void create_WithoutBuilder_Throws()
+	{
+		assertThrows(IllegalStateException.class, () -> Dialog.create(factory -> {
+		}));
+	}
+
+	@Test
 	void getButtons_Confirmation()
 	{
 		ActionButton yes = ActionButton.builder(Component.text("Yes")).build();
