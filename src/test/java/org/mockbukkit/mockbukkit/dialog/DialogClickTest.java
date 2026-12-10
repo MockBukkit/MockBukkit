@@ -187,6 +187,18 @@ class DialogClickTest
 	}
 
 	@Test
+	void callback_WithAnEndlessLifetimeRuns()
+	{
+		List<String> runs = new ArrayList<>();
+		show(DialogBase.DialogAfterAction.NONE, ActionButton.builder(Component.text("Buy")).action(DialogAction.customClick((response, audience) -> runs.add("run"),
+				ClickCallback.Options.builder().lifetime(Duration.ofSeconds(Long.MAX_VALUE)).build())).build());
+
+		new PlayerSimulation(player).simulateDialogClick(0);
+
+		assertEquals(List.of("run"), runs);
+	}
+
+	@Test
 	void callback_ExpiredDoesNotRun()
 	{
 		List<String> runs = new ArrayList<>();

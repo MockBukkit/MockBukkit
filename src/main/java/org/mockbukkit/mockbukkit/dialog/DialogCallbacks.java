@@ -48,8 +48,7 @@ public final class DialogCallbacks
 		Preconditions.checkNotNull(callback, "Callback cannot be null");
 		Preconditions.checkNotNull(options, "Options cannot be null");
 		UUID id = UUID.randomUUID();
-		long deadline = options.lifetime() == null ? Long.MAX_VALUE : System.nanoTime() + options.lifetime().toNanos();
-		CALLBACKS.put(id, new Stored(callback, options.uses(), deadline));
+		CALLBACKS.put(id, new Stored(callback, options.uses(), System.nanoTime(), lifetime(options)));
 		return id;
 	}
 
@@ -77,7 +76,7 @@ public final class DialogCallbacks
 		{
 			return false;
 		}
-		if (System.nanoTime() >= stored.deadline())
+		if (stored.expired())
 		{
 			CALLBACKS.remove(id);
 			return false;
@@ -96,7 +95,7 @@ public final class DialogCallbacks
 			}
 			else
 			{
-				CALLBACKS.put(id, new Stored(stored.callback(), stored.uses() - 1, stored.deadline()));
+				CALLBACKS.put(id, new Stored(stored.callback(), stored.uses() - 1, stored.startedAt(), stored.lifetime()));
 			}
 		}
 		stored.callback().accept(response, audience);
@@ -111,8 +110,31 @@ public final class DialogCallbacks
 		CALLBACKS.clear();
 	}
 
-	private record Stored(DialogActionCallback callback, int uses, long deadline)
+	private static long lifetime(ClickCallback.Options options)
 	{
+		if (options.lifetime() == null)
+		{
+			return Long.MAX_VALUE;
+		}
+		try
+		{
+			return options.lifetime().toNanos();
+		}
+		catch (ArithmeticException e)
+		{
+			// As Paper: a lifetime too long for nanoseconds never ends
+			return Long.MAX_VALUE;
+		}
+	}
+
+	private record Stored(DialogActionCallback callback, int uses, long startedAt, long lifetime)
+	{
+
+		private boolean expired()
+		{
+			return lifetime != Long.MAX_VALUE && System.nanoTime() - startedAt >= lifetime;
+		}
+
 	}
 
 }
