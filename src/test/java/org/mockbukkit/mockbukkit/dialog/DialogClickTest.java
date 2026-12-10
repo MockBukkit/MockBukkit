@@ -174,6 +174,19 @@ class DialogClickTest
 	}
 
 	@Test
+	void callback_WithoutUsesDoesNotRun()
+	{
+		List<String> runs = new ArrayList<>();
+		show(DialogBase.DialogAfterAction.NONE, ActionButton.builder(Component.text("Buy")).action(DialogAction.customClick((response, audience) -> runs.add("run"),
+				ClickCallback.Options.builder().uses(0).build())).build());
+
+		PlayerCustomClickEvent event = new PlayerSimulation(player).simulateDialogClick(0);
+
+		assertNotNull(event);
+		assertTrue(runs.isEmpty());
+	}
+
+	@Test
 	void callback_ExpiredDoesNotRun()
 	{
 		List<String> runs = new ArrayList<>();

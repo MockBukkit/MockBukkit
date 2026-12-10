@@ -84,7 +84,13 @@ public final class DialogCallbacks
 		}
 		if (stored.uses() != ClickCallback.UNLIMITED_USES)
 		{
-			if (stored.uses() <= 1)
+			if (stored.uses() <= 0)
+			{
+				// As Paper: a callback without uses left does not run
+				CALLBACKS.remove(id);
+				return false;
+			}
+			if (stored.uses() == 1)
 			{
 				CALLBACKS.remove(id);
 			}
