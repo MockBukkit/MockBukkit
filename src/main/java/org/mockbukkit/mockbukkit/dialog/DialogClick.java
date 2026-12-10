@@ -68,11 +68,7 @@ public final class DialogClick
 			run(player, template.command(texts(base, tags)));
 			yield null;
 		}
-		case StaticActionMock action ->
-		{
-			act(player, action.value());
-			yield null;
-		}
+		case StaticActionMock action -> act(player, action.value());
 		case null, default -> null;
 		};
 	}
@@ -119,7 +115,7 @@ public final class DialogClick
 		return event;
 	}
 
-	private static void act(PlayerMock player, ClickEvent click)
+	private static @Nullable PlayerCustomClickEvent act(PlayerMock player, ClickEvent click)
 	{
 		if (click.action() == ClickEvent.Action.RUN_COMMAND && click.payload() instanceof ClickEvent.Payload.Text text)
 		{
@@ -129,7 +125,15 @@ public final class DialogClick
 		{
 			player.showDialog(dialog.dialog());
 		}
+		else if (click.action() == ClickEvent.Action.CUSTOM && click.payload() instanceof ClickEvent.Payload.Custom custom)
+		{
+			// As Paper: the client sends the id and the tag of the click as they are, without the values of the inputs
+			PlayerCustomClickEventMock event = new PlayerCustomClickEventMock(custom.key(), player.getConnection(), custom.nbt());
+			event.callEvent();
+			return event;
+		}
 		// every other action happens on the client only: a link, a copy, a page
+		return null;
 	}
 
 	private static void run(PlayerMock player, String command)

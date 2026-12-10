@@ -224,6 +224,39 @@ class DialogClickTest
 	}
 
 	@Test
+	void staticAction_Custom_FiresTheEventWithItsTagOnly()
+	{
+		show(DialogBase.DialogAfterAction.CLOSE, ActionButton.builder(Component.text("Buy"))
+				.action(DialogAction.staticAction(ClickEvent.custom(BUY, BinaryTagHolder.binaryTagHolder("{item:\"sword\"}")))).build());
+
+		PlayerCustomClickEvent event = new PlayerSimulation(player).simulateDialogClick(0, Map.of("name", "Alex"));
+
+		assertNotNull(event);
+		assertEquals(BUY, event.getIdentifier());
+		assertNotNull(event.getTag());
+		assertEquals("{item:\"sword\"}", event.getTag().string());
+		DialogResponseView response = event.getDialogResponseView();
+		assertNotNull(response);
+		assertEquals("sword", response.getText("item"));
+		assertNull(response.getText("name"), "a static action sends no values of the inputs");
+		server.getPluginManager().assertEventFired(PlayerCustomClickEvent.class, fired -> fired == event);
+	}
+
+	@Test
+	void staticAction_CustomWithoutCompound_HasNoResponseView()
+	{
+		show(DialogBase.DialogAfterAction.NONE, ActionButton.builder(Component.text("Buy"))
+				.action(DialogAction.staticAction(ClickEvent.custom(BUY, BinaryTagHolder.binaryTagHolder("\"sword\"")))).build());
+
+		PlayerCustomClickEvent event = new PlayerSimulation(player).simulateDialogClick(0);
+
+		assertNotNull(event);
+		assertNotNull(event.getTag());
+		assertEquals("\"sword\"", event.getTag().string());
+		assertNull(event.getDialogResponseView());
+	}
+
+	@Test
 	void staticAction_OnTheClientOnly_DoesNothing()
 	{
 		show(DialogBase.DialogAfterAction.NONE, ActionButton.builder(Component.text("Site"))
