@@ -48,7 +48,7 @@ public record NumberRangeDialogInputMock(@NotNull String key, int width, @NotNul
 	 */
 	public float firstValue()
 	{
-		return initial != null ? initial : (start + end) / 2;
+		return initial != null ? initial : (float) (((double) start + end) / 2);
 	}
 
 	/**

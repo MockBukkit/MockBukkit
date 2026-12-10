@@ -112,6 +112,8 @@ class DialogInstancesProviderMockTest
 		assertEquals("true", bool.onTrue());
 		assertFalse(bool.initial());
 		assertEquals(5, ((NumberRangeDialogInputMock) number).firstValue());
+		NumberRangeDialogInput large = DialogInput.numberRange("large", Component.text("Large"), 2e38f, 3e38f).build();
+		assertEquals(2.5e38f, ((NumberRangeDialogInputMock) large).firstValue());
 		assertEquals("blue", ((SingleOptionDialogInputMock) option).firstEntry().id());
 	}
 

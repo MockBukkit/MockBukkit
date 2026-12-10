@@ -221,7 +221,7 @@ public final class DialogClick
 
 	private static float first(NumberRangeDialogInput input)
 	{
-		return input.initial() != null ? input.initial() : (input.start() + input.end()) / 2;
+		return input.initial() != null ? input.initial() : (float) (((double) input.start() + input.end()) / 2);
 	}
 
 	private static String first(SingleOptionDialogInput input)
