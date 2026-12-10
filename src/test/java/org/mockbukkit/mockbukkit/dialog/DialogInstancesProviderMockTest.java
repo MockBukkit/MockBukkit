@@ -221,6 +221,8 @@ class DialogInstancesProviderMockTest
 		assertThrows(IllegalArgumentException.class, () -> text.width(0));
 		assertThrows(IllegalArgumentException.class, () -> TextDialogInput.MultilineOptions.create(0, null));
 		assertThrows(IllegalArgumentException.class, () -> TextDialogInput.MultilineOptions.create(null, 513));
+		TextDialogInput.Builder tooLong = DialogInput.text("name", label).maxLength(3).initial("Steve");
+		assertThrows(IllegalStateException.class, tooLong::build);
 		NumberRangeDialogInput.Builder amount = DialogInput.numberRange("amount", label, 0, 10);
 		assertThrows(IllegalArgumentException.class, () -> amount.step(0f));
 		assertThrows(IllegalArgumentException.class, () -> amount.width(1025));

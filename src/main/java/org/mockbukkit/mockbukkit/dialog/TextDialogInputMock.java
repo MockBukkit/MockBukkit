@@ -97,6 +97,7 @@ public record TextDialogInputMock(@NotNull String key, int width, @NotNull Compo
 		@Override
 		public @NotNull TextDialogInput build()
 		{
+			Preconditions.checkState(this.initial.length() <= this.maxLength, "The initial value must be less than or equal to the maximum length.");
 			return new TextDialogInputMock(key, width, label, labelVisible, initial, maxLength, multiline);
 		}
 
