@@ -237,6 +237,7 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 	private @NotNull PlayerProfile playerProfile;
 	private final PlayerGameConnectionMock connection = new PlayerGameConnectionMock(this);
 	private @Nullable Dialog openDialog;
+	private boolean waitingForDialogResponse;
 
 	/**
 	 * Constructs a new {@link PlayerMock} for the provided server with the specified name.
@@ -3322,12 +3323,35 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 		Preconditions.checkNotNull(dialog, "Dialog cannot be null");
 		Preconditions.checkArgument(dialog instanceof Dialog, "Dialog must be a Paper dialog");
 		this.openDialog = (Dialog) dialog;
+		this.waitingForDialogResponse = false;
 	}
 
 	@Override
 	public void closeDialog()
 	{
 		this.openDialog = null;
+		this.waitingForDialogResponse = false;
+	}
+
+	/**
+	 * Puts the player on the screen the client shows after a click on a dialog that waits for the server's response: no
+	 * dialog is open until the server shows one or closes the screen.
+	 */
+	public void waitForDialogResponse()
+	{
+		this.openDialog = null;
+		this.waitingForDialogResponse = true;
+	}
+
+	/**
+	 * Whether the player waits for the server's response to a dialog, since {@link #waitForDialogResponse()} and until
+	 * {@link #showDialog(DialogLike)} or {@link #closeDialog()}.
+	 *
+	 * @return Whether the player waits for a response.
+	 */
+	public boolean isWaitingForDialogResponse()
+	{
+		return this.waitingForDialogResponse;
 	}
 
 	/**

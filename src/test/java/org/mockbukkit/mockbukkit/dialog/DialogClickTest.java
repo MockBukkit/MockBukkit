@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -108,6 +109,34 @@ class DialogClickTest
 		assertEquals("Steve", event.getDialogResponseView().getText("name"));
 		assertEquals(false, event.getDialogResponseView().getBoolean("gift"));
 		assertSame(dialog, player.getOpenDialog());
+	}
+
+	@Test
+	void waitForResponse_LeavesNoDialogToClick()
+	{
+		show(DialogBase.DialogAfterAction.WAIT_FOR_RESPONSE, ActionButton.builder(Component.text("Buy")).action(DialogAction.customClick(BUY, null)).build());
+		PlayerSimulation simulation = new PlayerSimulation(player);
+
+		assertNotNull(simulation.simulateDialogClick(0));
+
+		assertNull(player.getOpenDialog());
+		assertTrue(player.isWaitingForDialogResponse());
+		assertThrows(IllegalStateException.class, () -> simulation.simulateDialogClick(0), "the waiting screen has no button");
+		player.closeDialog();
+		assertFalse(player.isWaitingForDialogResponse());
+	}
+
+	@Test
+	void waitForResponse_EndsWithTheDialogTheServerShows()
+	{
+		Dialog next = Dialog.create(factory -> factory.empty().base(DialogBase.builder(Component.text("Next")).build()).type(DialogType.notice()));
+		show(DialogBase.DialogAfterAction.WAIT_FOR_RESPONSE, ActionButton.builder(Component.text("Next")).action(DialogAction.customClick(
+				(response, audience) -> audience.showDialog(next), ClickCallback.Options.builder().build())).build());
+
+		new PlayerSimulation(player).simulateDialogClick(0);
+
+		assertSame(next, player.getOpenDialog());
+		assertFalse(player.isWaitingForDialogResponse());
 	}
 
 	@Test

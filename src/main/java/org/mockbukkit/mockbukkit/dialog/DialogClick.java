@@ -25,8 +25,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * A click on a button of the dialog a player sees, played as the client and the server play it: the dialog closes when
- * its base says so, then the button's action runs with the values of the inputs.
+ * A click on a button of the dialog a player sees, played as the client and the server play it: the dialog closes, or
+ * makes way for the screen that waits for the server's response, when its base says so, then the button's action runs
+ * with the values of the inputs.
  */
 public final class DialogClick
 {
@@ -57,9 +58,15 @@ public final class DialogClick
 		Map<String, DialogInput> inputs = inputs(base);
 		Map<String, BinaryTag> tags = tags(inputs, values);
 
-		if (base.afterAction() == DialogBase.DialogAfterAction.CLOSE)
+		// As the client: the screen changes before the action is sent, so the server may answer with another dialog
+		switch (base.afterAction())
 		{
-			player.closeDialog();
+		case CLOSE -> player.closeDialog();
+		case WAIT_FOR_RESPONSE -> player.waitForDialogResponse();
+		case NONE ->
+		{
+			// the dialog stays open
+		}
 		}
 		return switch (button.action())
 		{
