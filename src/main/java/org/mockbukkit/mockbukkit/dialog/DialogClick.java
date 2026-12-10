@@ -54,7 +54,8 @@ public final class DialogClick
 		Dialog open = player.getOpenDialog();
 		Preconditions.checkState(open instanceof DialogMock mock && mock.getBase() != null, "The player sees no dialog built by Dialog.create");
 		DialogBase base = ((DialogMock) open).getBase();
-		Map<String, BinaryTag> tags = tags(base, values);
+		Map<String, DialogInput> inputs = inputs(base);
+		Map<String, BinaryTag> tags = tags(inputs, values);
 
 		if (base.afterAction() == DialogBase.DialogAfterAction.CLOSE)
 		{
@@ -65,7 +66,7 @@ public final class DialogClick
 		case CustomClickActionMock custom -> custom(player, custom, tags);
 		case CommandTemplateActionMock template ->
 		{
-			run(player, template.command(texts(base, tags)));
+			run(player, template.command(texts(inputs, tags)));
 			yield null;
 		}
 		case StaticActionMock action -> act(player, action.value());
@@ -141,13 +142,19 @@ public final class DialogClick
 		player.performCommand(command.startsWith("/") ? command.substring(1) : command);
 	}
 
-	private static Map<String, BinaryTag> tags(DialogBase base, Map<String, ?> values)
+	private static Map<String, DialogInput> inputs(DialogBase base)
 	{
-		Map<String, DialogInput> inputs = new HashMap<>();
+		// Of two inputs with the same key, the last one gives the value: what is sent holds one value per key
+		Map<String, DialogInput> inputs = new LinkedHashMap<>();
 		base.inputs().forEach(input -> inputs.put(input.key(), input));
+		return inputs;
+	}
+
+	private static Map<String, BinaryTag> tags(Map<String, DialogInput> inputs, Map<String, ?> values)
+	{
 		values.keySet().forEach(key -> Preconditions.checkArgument(inputs.containsKey(key), "The dialog has no input %s", key));
 		Map<String, BinaryTag> tags = new LinkedHashMap<>();
-		for (DialogInput input : base.inputs())
+		for (DialogInput input : inputs.values())
 		{
 			Object value = values.get(input.key());
 			tags.put(input.key(), switch (input)
@@ -162,10 +169,10 @@ public final class DialogClick
 		return tags;
 	}
 
-	private static Map<String, String> texts(DialogBase base, Map<String, BinaryTag> tags)
+	private static Map<String, String> texts(Map<String, DialogInput> inputs, Map<String, BinaryTag> tags)
 	{
 		Map<String, String> texts = new HashMap<>();
-		for (DialogInput input : base.inputs())
+		for (DialogInput input : inputs.values())
 		{
 			BinaryTag tag = tags.get(input.key());
 			texts.put(input.key(), switch (tag)

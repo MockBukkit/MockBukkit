@@ -224,6 +224,20 @@ class DialogClickTest
 	}
 
 	@Test
+	void commandTemplate_InputsSharingAKey_TakesTheLast()
+	{
+		List<String> arguments = registerCommand("give");
+		DialogBase base = DialogBase.builder(Component.text("Shop")).inputs(List.of(DialogInput.text("gift", Component.text("Gift")).initial("box").build(),
+				DialogInput.bool("gift", Component.text("Gift")).build())).build();
+		player.showDialog(Dialog.create(factory -> factory.empty().base(base).type(DialogType.notice(ActionButton.builder(Component.text("Give"))
+				.action(DialogAction.commandTemplate("give $(gift)")).build()))));
+
+		new PlayerSimulation(player).simulateDialogClick(0, Map.of("gift", true));
+
+		assertEquals(List.of("true"), arguments);
+	}
+
+	@Test
 	void staticAction_RunsTheCommand()
 	{
 		List<String> arguments = registerCommand("spawn");
