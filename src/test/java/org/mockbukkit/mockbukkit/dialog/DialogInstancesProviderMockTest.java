@@ -126,6 +126,8 @@ class DialogInstancesProviderMockTest
 
 		assertThrows(IllegalArgumentException.class, () -> DialogInput.text("not a key", label));
 		assertThrows(IllegalArgumentException.class, () -> amount.initial(11f));
+		NumberRangeDialogInput.Builder reversed = DialogInput.numberRange("amount", label, 10, 0);
+		assertThrows(IllegalArgumentException.class, () -> reversed.initial(5f), "as Paper, the initial value is checked from start to end");
 		assertThrows(IllegalArgumentException.class, () -> DialogInput.singleOption("color", label, none));
 		assertThrows(IllegalArgumentException.class, () -> DialogInput.singleOption("color", label, twoInitial));
 	}

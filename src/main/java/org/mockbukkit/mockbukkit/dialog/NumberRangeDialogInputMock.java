@@ -33,7 +33,7 @@ public record NumberRangeDialogInputMock(@NotNull String key, int width, @NotNul
 		Preconditions.checkNotNull(labelFormat, "Label format cannot be null");
 		if (initial != null)
 		{
-			DialogValidation.range(initial, "initial", Math.min(start, end), Math.max(start, end));
+			DialogValidation.range(initial, "initial", start, end);
 		}
 		if (step != null)
 		{
@@ -99,7 +99,7 @@ public record NumberRangeDialogInputMock(@NotNull String key, int width, @NotNul
 		@Override
 		public @NotNull Builder initial(@Nullable Float initial)
 		{
-			this.initial = initial == null ? null : DialogValidation.range(initial, "initial", Math.min(start, end), Math.max(start, end));
+			this.initial = initial == null ? null : DialogValidation.range(initial, "initial", start, end);
 			return this;
 		}
 
