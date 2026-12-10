@@ -126,7 +126,7 @@ public class ChunkSnapshotMock implements ChunkSnapshot
 	@Override
 	public Biome getBiome(int x, int z)
 	{
-		return getBiome(z, 0, z);
+		return getBiome(x, 0, z);
 	}
 
 	@NotNull
@@ -135,7 +135,7 @@ public class ChunkSnapshotMock implements ChunkSnapshot
 	{
 		Preconditions.checkState(this.biomes != null && !this.biomes.isEmpty(), "ChunkSnapshot created without biome. Please call getSnapshot with includeBiome=true");
 		validateChunkCoordinates(x, y, z);
-		return this.biomes.get(new Coordinate(z, y, z));
+		return this.biomes.get(new Coordinate(x, y, z));
 	}
 
 	@Override

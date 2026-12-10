@@ -15,6 +15,7 @@ import org.mockbukkit.mockbukkit.block.data.AmethystClusterDataMock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
@@ -137,6 +138,26 @@ class ChunkSnapshotMockTest
 
 		assertEquals(Biome.BADLANDS, chunk.getChunkSnapshot(false, true, false).getBiome(0, 0));
 		assertEquals(Biome.BADLANDS, chunk.getChunkSnapshot(false, true, false).getBiome(0, 0, 0));
+	}
+
+	@Test
+	void getBiome_DifferentXAndZ_UsesBothCoordinates()
+	{
+		world.setBiome(21, 0, 18, Biome.BADLANDS);
+		ChunkSnapshot snapshot = chunk.getChunkSnapshot(false, true, false);
+
+		assertEquals(Biome.BADLANDS, snapshot.getBiome(5, 0, 2));
+		assertEquals(Biome.BADLANDS, snapshot.getBiome(5, 2));
+		assertNotEquals(Biome.BADLANDS, snapshot.getBiome(2, 0, 2));
+	}
+
+	@Test
+	void getBlockType_NegativeChunk()
+	{
+		ChunkSnapshot snapshot = world.getChunkAt(-1, -1).getChunkSnapshot();
+
+		assertEquals(Material.GRASS_BLOCK, snapshot.getBlockType(1, 1, 1));
+		assertEquals(Material.AIR, snapshot.getBlockType(15, 10, 15));
 	}
 
 	@Test
