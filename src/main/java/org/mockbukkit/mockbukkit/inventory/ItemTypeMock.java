@@ -177,7 +177,7 @@ public class ItemTypeMock<M extends ItemMeta> implements ItemType.Typed<M>, Regi
 		}
 		Preconditions.checkArgument(this.blockType != null, "The item type %s has no corresponding block type", this.getKey());
 		BlockType block = Registry.BLOCK.get(this.blockType);
-		Preconditions.checkState(block != null && block.isAir(), "The item type %s has no corresponding item type", this.getKey());
+		Preconditions.checkState(block != null && !block.isAir(), "The item type %s has no corresponding item type", this.getKey());
 		return block;
 	}
 
