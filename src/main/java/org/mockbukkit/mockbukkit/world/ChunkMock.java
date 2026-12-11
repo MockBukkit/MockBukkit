@@ -146,7 +146,7 @@ public class ChunkMock implements Chunk
 		ImmutableMap.Builder<Coordinate, Biome> biomes = ImmutableMap.builderWithExpectedSize(getCubicSize());
 		for (Block block : getBlocks())
 		{
-			Coordinate chunkLocalCoordinate = new Coordinate(block.getX() % 16, block.getY(), block.getZ() % 16);
+			Coordinate chunkLocalCoordinate = new Coordinate(Math.floorMod(block.getX(), 16), block.getY(), Math.floorMod(block.getZ(), 16));
 			blockData.put(chunkLocalCoordinate, block.getBlockData());
 			if (includeBiome || includeBiomeTempRain)
 			{
