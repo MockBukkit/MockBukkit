@@ -138,6 +138,10 @@ public final class DialogClick
 			// As Paper: the client sends the id and the tag of the click as they are, without the values of the inputs
 			PlayerCustomClickEventMock event = new PlayerCustomClickEventMock(custom.key(), player.getConnection(), custom.nbt());
 			event.callEvent();
+			if (DialogCallbacks.KEY.equals(custom.key()))
+			{
+				DialogCallbacks.run(custom.nbt(), event.getDialogResponseView(), player);
+			}
 			return event;
 		}
 		// every other action happens on the client only: a link, a copy, a page
