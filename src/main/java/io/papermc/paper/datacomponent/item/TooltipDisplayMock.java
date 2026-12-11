@@ -24,7 +24,7 @@ public record TooltipDisplayMock(boolean hideTooltip, boolean splitLines, Set<Da
 	{
 		private final Set<DataComponentType> hiddenComponents = new ReferenceLinkedOpenHashSet<>();
 		private boolean hideTooltip;
-		private boolean splitLines;
+		private boolean splitLines = true;
 
 		@Override
 		public Builder splitLines(boolean splitLines)
