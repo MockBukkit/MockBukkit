@@ -1,11 +1,14 @@
 package org.mockbukkit.mockbukkit.registry;
 
 import com.google.common.base.Preconditions;
+import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryElement;
+import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.TypedKey;
 import io.papermc.paper.registry.tag.TagKey;
 import net.kyori.adventure.key.Key;
-import net.kyori.adventure.key.Keyed;
+import org.bukkit.Keyed;
+import org.bukkit.Registry;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.Objects;
@@ -53,7 +56,8 @@ public interface RegistryElementMock<T> extends RegistryElement<T>
 	 * @return {@code true} if the supplied key equals the underlying key of {@code type}, {@code false} otherwise
 	 * @throws NullPointerException if {@code type} or {@code currentKeySupplier} is null
 	 */
-	public static <T> boolean is(TypedKey<T> type, Supplier<Key> currentKeySupplier) {
+	public static <T> boolean is(TypedKey<T> type, Supplier<Key> currentKeySupplier)
+	{
 		Preconditions.checkNotNull(type, "Expected typed key must not be null");
 		Preconditions.checkNotNull(currentKeySupplier, "Current key supplier must not be null");
 		return is(type.key(), currentKeySupplier);
@@ -67,25 +71,30 @@ public interface RegistryElementMock<T> extends RegistryElement<T>
 	 * @return {@code true} if the supplied key equals {@code type}, {@code false} otherwise
 	 * @throws NullPointerException if {@code type} or {@code currentKeySupplier} is null
 	 */
-	public static boolean is(Key type, Supplier<Key> currentKeySupplier) {
+	public static boolean is(Key type, Supplier<Key> currentKeySupplier)
+	{
 		Preconditions.checkNotNull(type, "Expected key must not be null");
 		Preconditions.checkNotNull(currentKeySupplier, "Current key supplier must not be null");
 		return Objects.equals(currentKeySupplier.get(), type);
 	}
 
 	/**
-	 * Checks whether the key provided by the supplier matches the key of the given tag.
+	 * Checks whether the key provided by the supplier belongs to the given tag.
 	 *
 	 * @param <T>                the registry type of the tag
 	 * @param type               the expected tag key; must not be null
 	 * @param currentKeySupplier the supplier providing the current key to check; must not be null
-	 * @return {@code true} if the supplied key equals the underlying key of {@code type}, {@code false} otherwise
+	 * @return {@code true} if the supplied key belongs to the tag, {@code false} otherwise
 	 * @throws NullPointerException if {@code type} or {@code currentKeySupplier} is null
 	 */
-	public static <T> boolean is(TagKey<T> type, Supplier<Key> currentKeySupplier) {
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	public static <T> boolean is(TagKey<T> type, Supplier<Key> currentKeySupplier)
+	{
 		Preconditions.checkNotNull(type, "Expected tag key must not be null");
 		Preconditions.checkNotNull(currentKeySupplier, "Current key supplier must not be null");
-		return is(type.key(), currentKeySupplier);
+		Key currentKey = currentKeySupplier.get();
+		Registry registry = RegistryAccess.registryAccess().getRegistry((RegistryKey) type.registryKey());
+		return registry.hasTag(type) && registry.getTag(type).contains(type.registryKey().typedKey(currentKey));
 	}
 
 }
