@@ -8,14 +8,12 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Optional;
-
 @NullMarked
 @SuppressWarnings({ "NonExtendableApiUsage", "UnstableApiUsage" })
-public record EquipableMock(EquipmentSlot slot, Sound equipSound, @Nullable Key assetId,
+public record EquipableMock(EquipmentSlot slot, @Nullable Sound equipSound, @Nullable Key assetId,
 							@Nullable Key cameraOverlay, @Nullable RegistryKeySet<EntityType> allowedEntities,
 							boolean dispensable, boolean swappable, boolean damageOnHurt,
-							boolean equipOnInteract, boolean canBeSheared, Sound shearSound
+							boolean equipOnInteract, boolean canBeSheared, @Nullable Sound shearSound
 ) implements Equippable
 {
 
@@ -39,7 +37,7 @@ public record EquipableMock(EquipmentSlot slot, Sound equipSound, @Nullable Key 
 	{
 
 		private final EquipmentSlot slot;
-		private @Nullable Sound equipSound = null;
+		private @Nullable Sound equipSound = Sound.ITEM_ARMOR_EQUIP_GENERIC;
 		private @Nullable Key assetId;
 		private @Nullable Key cameraOverlay;
 		private @Nullable RegistryKeySet<EntityType> allowedEntities;
@@ -48,7 +46,7 @@ public record EquipableMock(EquipmentSlot slot, Sound equipSound, @Nullable Key 
 		private boolean damageOnHurt = true;
 		private boolean equipOnInteract;
 		private boolean canBeSheared = false;
-		private @Nullable Sound shearSound = null;
+		private @Nullable Sound shearSound = Sound.ITEM_SHEARS_SNIP;
 
 		BuilderMock(EquipmentSlot slot)
 		{
@@ -128,10 +126,8 @@ public record EquipableMock(EquipmentSlot slot, Sound equipSound, @Nullable Key 
 		@Override
 		public Equippable build()
 		{
-			var finalEquipSound = Optional.ofNullable(this.equipSound).orElse(Sound.ITEM_ARMOR_EQUIP_GENERIC);
-			var finalShearSound = Optional.ofNullable(this.shearSound).orElse(Sound.ITEM_SHEARS_SNIP);
-			return new EquipableMock(slot, finalEquipSound, assetId, cameraOverlay, allowedEntities, dispensable, swappable,
-					damageOnHurt, equipOnInteract, canBeSheared, finalShearSound);
+			return new EquipableMock(slot, equipSound, assetId, cameraOverlay, allowedEntities, dispensable, swappable,
+					damageOnHurt, equipOnInteract, canBeSheared, shearSound);
 		}
 
 	}
