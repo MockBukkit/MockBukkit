@@ -66,6 +66,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -235,7 +236,7 @@ public class RegistryMock<T extends Keyed> implements Registry<T>
 	{
 		if (!hasTag(tagKey))
 		{
-			return null;
+			throw new NoSuchElementException("No value present");
 		}
 
 		TagRegistry tagRegistry = Objects.requireNonNull(getTagRegistry());
