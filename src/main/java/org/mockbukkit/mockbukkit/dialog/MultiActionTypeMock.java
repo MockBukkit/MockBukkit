@@ -47,7 +47,7 @@ public record MultiActionTypeMock(@NotNull List<ActionButton> actions, @Nullable
 		{
 			Preconditions.checkNotNull(actions, "Actions cannot be null");
 			Preconditions.checkArgument(!actions.isEmpty(), "actions cannot be empty");
-			this.actions = List.copyOf(actions);
+this.actions = actions;
 		}
 
 		@Override
