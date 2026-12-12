@@ -9,6 +9,7 @@ import io.papermc.paper.world.WorldClock;
 import org.bukkit.NamespacedKey;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 import org.mockbukkit.mockbukkit.util.NbtParser;
 
 import java.util.OptionalInt;
@@ -17,7 +18,7 @@ import java.util.OptionalInt;
  * Mock implementation of a {@link Timeline}.
  */
 @NullMarked
-public class TimelineMock implements Timeline
+public class TimelineMock implements Timeline, RegistryElementMock<Timeline>
 {
 
 	private final NamespacedKey key;

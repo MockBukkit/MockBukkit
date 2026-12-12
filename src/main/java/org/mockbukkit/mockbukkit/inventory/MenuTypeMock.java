@@ -15,6 +15,7 @@ import org.bukkit.inventory.view.BrewingStandView;
 import org.bukkit.inventory.view.CrafterView;
 import org.bukkit.inventory.view.EnchantmentView;
 import org.bukkit.inventory.view.FurnaceView;
+import org.bukkit.inventory.view.JukeboxView;
 import org.bukkit.inventory.view.LecternView;
 import org.bukkit.inventory.view.LoomView;
 import org.bukkit.inventory.view.MerchantView;
@@ -24,6 +25,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
 import java.util.Map;
 
@@ -33,7 +35,7 @@ import java.util.Map;
  * @param <V> The type of {@link InventoryView} this menu type creates.
  * @param <B> The type of {@link InventoryViewBuilder} this menu type uses.
  */
-public class MenuTypeMock<V extends InventoryView, B extends InventoryViewBuilder<V>> implements MenuType.Typed<V, B>
+public class MenuTypeMock<V extends InventoryView, B extends InventoryViewBuilder<V>> implements MenuType.Typed<V, B>, RegistryElementMock<MenuType>
 {
 
 	enum BuilderType
@@ -86,7 +88,8 @@ public class MenuTypeMock<V extends InventoryView, B extends InventoryViewBuilde
 			Map.entry("minecraft:smithing", new MenuTypeData(InventoryView.class, "SMITHING", 4, BuilderType.LOCATION)),
 			Map.entry("minecraft:smoker", new MenuTypeData(FurnaceView.class, "SMOKER", 3, BuilderType.LOCATION)),
 			Map.entry("minecraft:cartography_table", new MenuTypeData(InventoryView.class, "CARTOGRAPHY", 3, BuilderType.LOCATION)),
-			Map.entry("minecraft:stonecutter", new MenuTypeData(StonecutterView.class, "STONECUTTER", 2, BuilderType.LOCATION))
+			Map.entry("minecraft:stonecutter", new MenuTypeData(StonecutterView.class, "STONECUTTER", 2, BuilderType.LOCATION)),
+			Map.entry("minecraft:jukebox", new MenuTypeData(JukeboxView.class, "JUKEBOX", 1, BuilderType.LOCATION))
 	);
 
 	private final NamespacedKey key;

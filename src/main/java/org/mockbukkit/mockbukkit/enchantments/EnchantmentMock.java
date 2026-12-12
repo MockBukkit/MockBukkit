@@ -21,6 +21,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
 import java.util.HashSet;
 import java.util.List;
@@ -29,7 +30,7 @@ import java.util.Set;
 /**
  * Mock implementation of an {@link Enchantment}.
  */
-public class EnchantmentMock extends Enchantment
+public class EnchantmentMock extends Enchantment implements RegistryElementMock<Enchantment>
 {
 
 	private static final String LEVEL = "level";

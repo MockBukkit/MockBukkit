@@ -50,7 +50,8 @@ public class UnsafeValuesMock implements UnsafeValues
 					"1.21",
 					"26.1",
 					"26.2",
-					"26.3"
+					"26.3",
+					"26.4"
 			);
 
 	private String minimumApiVersion = "none";

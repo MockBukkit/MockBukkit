@@ -5,10 +5,11 @@ import com.google.gson.JsonObject;
 import io.papermc.paper.block.pot.PotPatternType;
 import org.bukkit.NamespacedKey;
 import org.jspecify.annotations.NullMarked;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 import org.mockbukkit.mockbukkit.util.NbtParser;
 
 @NullMarked
-public class PotPatternTypeMock implements PotPatternType
+public class PotPatternTypeMock implements PotPatternType, RegistryElementMock<PotPatternType>
 {
 	private final NamespacedKey key;
 

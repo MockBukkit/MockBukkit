@@ -1,9 +1,8 @@
 package io.papermc.paper.datacomponent.item;
 
-import com.google.common.base.Preconditions;
-import io.papermc.paper.registry.keys.SoundEventKeys;
 import io.papermc.paper.registry.set.RegistryKeySet;
 import net.kyori.adventure.key.Key;
+import org.bukkit.Sound;
 import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.EquipmentSlot;
 import org.jspecify.annotations.NullMarked;
@@ -11,10 +10,10 @@ import org.jspecify.annotations.Nullable;
 
 @NullMarked
 @SuppressWarnings({ "NonExtendableApiUsage", "UnstableApiUsage" })
-public record EquipableMock(EquipmentSlot slot, Key equipSound, @Nullable Key assetId,
+public record EquipableMock(EquipmentSlot slot, @Nullable Sound equipSound, @Nullable Key assetId,
 							@Nullable Key cameraOverlay, @Nullable RegistryKeySet<EntityType> allowedEntities,
 							boolean dispensable, boolean swappable, boolean damageOnHurt,
-							boolean equipOnInteract, boolean canBeSheared, Key shearSound
+							boolean equipOnInteract, boolean canBeSheared, @Nullable Sound shearSound
 ) implements Equippable
 {
 
@@ -38,7 +37,7 @@ public record EquipableMock(EquipmentSlot slot, Key equipSound, @Nullable Key as
 	{
 
 		private final EquipmentSlot slot;
-		private Key equipSound = SoundEventKeys.ITEM_ARMOR_EQUIP_GENERIC;
+		private @Nullable Sound equipSound = Sound.ITEM_ARMOR_EQUIP_GENERIC;
 		private @Nullable Key assetId;
 		private @Nullable Key cameraOverlay;
 		private @Nullable RegistryKeySet<EntityType> allowedEntities;
@@ -47,7 +46,7 @@ public record EquipableMock(EquipmentSlot slot, Key equipSound, @Nullable Key as
 		private boolean damageOnHurt = true;
 		private boolean equipOnInteract;
 		private boolean canBeSheared = false;
-		private Key shearSound = SoundEventKeys.ITEM_SHEARS_SNIP;
+		private @Nullable Sound shearSound = Sound.ITEM_SHEARS_SNIP;
 
 		BuilderMock(EquipmentSlot slot)
 		{
@@ -55,9 +54,9 @@ public record EquipableMock(EquipmentSlot slot, Key equipSound, @Nullable Key as
 		}
 
 		@Override
-		public Builder equipSound(Key sound)
+		public Builder equipSound(@Nullable Sound sound)
 		{
-			this.equipSound = Preconditions.checkNotNull(sound);
+			this.equipSound = sound;
 			return this;
 		}
 
@@ -118,9 +117,9 @@ public record EquipableMock(EquipmentSlot slot, Key equipSound, @Nullable Key as
 		}
 
 		@Override
-		public Builder shearSound(Key shearSound)
+		public Builder shearSound(@Nullable Sound shearSound)
 		{
-			this.shearSound = Preconditions.checkNotNull(shearSound);
+			this.shearSound = shearSound;
 			return this;
 		}
 

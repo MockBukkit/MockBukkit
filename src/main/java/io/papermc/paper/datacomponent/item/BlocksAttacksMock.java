@@ -5,7 +5,7 @@ import io.papermc.paper.datacomponent.item.blocksattacks.DamageReduction;
 import io.papermc.paper.datacomponent.item.blocksattacks.ItemDamageFunction;
 import io.papermc.paper.registry.set.RegistryKeySet;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.kyori.adventure.key.Key;
+import org.bukkit.Sound;
 import org.bukkit.damage.DamageType;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -22,8 +22,8 @@ public class BlocksAttacksMock implements BlocksAttacks
 	private final List<DamageReduction> damageReductions;
 	private final ItemDamageFunction itemDamage;
 	private final @Nullable RegistryKeySet<DamageType> bypassedBy;
-	private final @Nullable Key blockSound;
-	private final @Nullable Key disableSound;
+	private final @Nullable Sound blockSound;
+	private final @Nullable Sound disableSound;
 
 	private BlocksAttacksMock(BuilderMock builder)
 	{
@@ -67,13 +67,13 @@ public class BlocksAttacksMock implements BlocksAttacks
 	}
 
 	@Override
-	public @Nullable Key blockSound()
+	public @Nullable Sound blockSound()
 	{
 		return this.blockSound;
 	}
 
 	@Override
-	public @Nullable Key disableSound()
+	public @Nullable Sound disableSound()
 	{
 		return this.disableSound;
 	}
@@ -87,8 +87,8 @@ public class BlocksAttacksMock implements BlocksAttacks
 		private ItemDamageFunction itemDamage = ItemDamageFunction.itemDamageFunction()
 				.threshold(1.0F).base(0.0F).factor(1.0F).build();
 		private @Nullable RegistryKeySet<DamageType> bypassedBy;
-		private @Nullable Key blockSound;
-		private @Nullable Key disableSound;
+		private @Nullable Sound blockSound;
+		private @Nullable Sound disableSound;
 
 		@Override
 		public Builder blockDelaySeconds(float delay)
@@ -135,14 +135,14 @@ public class BlocksAttacksMock implements BlocksAttacks
 		}
 
 		@Override
-		public Builder blockSound(@Nullable Key sound)
+		public Builder blockSound(@Nullable Sound sound)
 		{
 			this.blockSound = sound;
 			return this;
 		}
 
 		@Override
-		public Builder disableSound(@Nullable Key sound)
+		public Builder disableSound(@Nullable Sound sound)
 		{
 			this.disableSound = sound;
 			return this;

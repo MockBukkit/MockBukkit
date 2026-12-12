@@ -6878,6 +6878,172 @@
 		"type": "shaped"
 	},
 	{
+		"category": "BUILDING",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			},
+			"b": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:calcite_pillar",
+		"result": {
+			"amount": 2,
+			"type": "minecraft:calcite_pillar"
+		},
+		"shape": [
+			"a",
+			"b"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "BUILDING",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			},
+			"b": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			},
+			"c": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:calcite_slab",
+		"result": {
+			"amount": 6,
+			"type": "minecraft:calcite_slab"
+		},
+		"shape": [
+			"abc"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "BUILDING",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			},
+			"d": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			},
+			"e": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			},
+			"g": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			},
+			"h": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			},
+			"i": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:calcite_stairs",
+		"result": {
+			"amount": 4,
+			"type": "minecraft:calcite_stairs"
+		},
+		"shape": [
+			"abc",
+			"def",
+			"ghi"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "MISC",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			},
+			"b": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			},
+			"c": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			},
+			"d": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			},
+			"e": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			},
+			"f": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:calcite_wall",
+		"result": {
+			"amount": 6,
+			"type": "minecraft:calcite_wall"
+		},
+		"shape": [
+			"abc",
+			"def"
+		],
+		"type": "shaped"
+	},
+	{
 		"category": "REDSTONE",
 		"choiceMap": {
 			"b": {
@@ -8451,6 +8617,34 @@
 		"result": {
 			"amount": 1,
 			"type": "minecraft:chiseled_nether_bricks"
+		},
+		"shape": [
+			"a",
+			"b"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "BUILDING",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:packed_ice_brick_slab"
+				],
+				"type": "material"
+			},
+			"b": {
+				"choices": [
+					"minecraft:packed_ice_brick_slab"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:chiseled_packed_ice",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:chiseled_packed_ice"
 		},
 		"shape": [
 			"a",
@@ -35521,6 +35715,184 @@
 	},
 	{
 		"category": "BUILDING",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:packed_ice_bricks"
+				],
+				"type": "material"
+			},
+			"b": {
+				"choices": [
+					"minecraft:packed_ice_bricks"
+				],
+				"type": "material"
+			},
+			"c": {
+				"choices": [
+					"minecraft:packed_ice_bricks"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:packed_ice_brick_slab",
+		"result": {
+			"amount": 6,
+			"type": "minecraft:packed_ice_brick_slab"
+		},
+		"shape": [
+			"abc"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "BUILDING",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:packed_ice_bricks"
+				],
+				"type": "material"
+			},
+			"d": {
+				"choices": [
+					"minecraft:packed_ice_bricks"
+				],
+				"type": "material"
+			},
+			"e": {
+				"choices": [
+					"minecraft:packed_ice_bricks"
+				],
+				"type": "material"
+			},
+			"g": {
+				"choices": [
+					"minecraft:packed_ice_bricks"
+				],
+				"type": "material"
+			},
+			"h": {
+				"choices": [
+					"minecraft:packed_ice_bricks"
+				],
+				"type": "material"
+			},
+			"i": {
+				"choices": [
+					"minecraft:packed_ice_bricks"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:packed_ice_brick_stairs",
+		"result": {
+			"amount": 4,
+			"type": "minecraft:packed_ice_brick_stairs"
+		},
+		"shape": [
+			"abc",
+			"def",
+			"ghi"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "MISC",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:packed_ice_bricks"
+				],
+				"type": "material"
+			},
+			"b": {
+				"choices": [
+					"minecraft:packed_ice_bricks"
+				],
+				"type": "material"
+			},
+			"c": {
+				"choices": [
+					"minecraft:packed_ice_bricks"
+				],
+				"type": "material"
+			},
+			"d": {
+				"choices": [
+					"minecraft:packed_ice_bricks"
+				],
+				"type": "material"
+			},
+			"e": {
+				"choices": [
+					"minecraft:packed_ice_bricks"
+				],
+				"type": "material"
+			},
+			"f": {
+				"choices": [
+					"minecraft:packed_ice_bricks"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:packed_ice_brick_wall",
+		"result": {
+			"amount": 6,
+			"type": "minecraft:packed_ice_brick_wall"
+		},
+		"shape": [
+			"abc",
+			"def"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "BUILDING",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:packed_ice"
+				],
+				"type": "material"
+			},
+			"b": {
+				"choices": [
+					"minecraft:packed_ice"
+				],
+				"type": "material"
+			},
+			"c": {
+				"choices": [
+					"minecraft:packed_ice"
+				],
+				"type": "material"
+			},
+			"d": {
+				"choices": [
+					"minecraft:packed_ice"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:packed_ice_bricks",
+		"result": {
+			"amount": 4,
+			"type": "minecraft:packed_ice_bricks"
+		},
+		"shape": [
+			"ab",
+			"cd"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "BUILDING",
 		"choices": [
 			{
 				"choices": [
@@ -37972,6 +38344,362 @@
 		"result": {
 			"amount": 6,
 			"type": "minecraft:polished_blackstone_wall"
+		},
+		"shape": [
+			"abc",
+			"def"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "BUILDING",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			},
+			"b": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			},
+			"c": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			},
+			"d": {
+				"choices": [
+					"minecraft:calcite"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:polished_calcite",
+		"result": {
+			"amount": 4,
+			"type": "minecraft:polished_calcite"
+		},
+		"shape": [
+			"ab",
+			"cd"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "BUILDING",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:polished_calcite_bricks"
+				],
+				"type": "material"
+			},
+			"b": {
+				"choices": [
+					"minecraft:polished_calcite_bricks"
+				],
+				"type": "material"
+			},
+			"c": {
+				"choices": [
+					"minecraft:polished_calcite_bricks"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:polished_calcite_brick_slab",
+		"result": {
+			"amount": 6,
+			"type": "minecraft:polished_calcite_brick_slab"
+		},
+		"shape": [
+			"abc"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "BUILDING",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:polished_calcite_bricks"
+				],
+				"type": "material"
+			},
+			"d": {
+				"choices": [
+					"minecraft:polished_calcite_bricks"
+				],
+				"type": "material"
+			},
+			"e": {
+				"choices": [
+					"minecraft:polished_calcite_bricks"
+				],
+				"type": "material"
+			},
+			"g": {
+				"choices": [
+					"minecraft:polished_calcite_bricks"
+				],
+				"type": "material"
+			},
+			"h": {
+				"choices": [
+					"minecraft:polished_calcite_bricks"
+				],
+				"type": "material"
+			},
+			"i": {
+				"choices": [
+					"minecraft:polished_calcite_bricks"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:polished_calcite_brick_stairs",
+		"result": {
+			"amount": 4,
+			"type": "minecraft:polished_calcite_brick_stairs"
+		},
+		"shape": [
+			"abc",
+			"def",
+			"ghi"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "MISC",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:polished_calcite_bricks"
+				],
+				"type": "material"
+			},
+			"b": {
+				"choices": [
+					"minecraft:polished_calcite_bricks"
+				],
+				"type": "material"
+			},
+			"c": {
+				"choices": [
+					"minecraft:polished_calcite_bricks"
+				],
+				"type": "material"
+			},
+			"d": {
+				"choices": [
+					"minecraft:polished_calcite_bricks"
+				],
+				"type": "material"
+			},
+			"e": {
+				"choices": [
+					"minecraft:polished_calcite_bricks"
+				],
+				"type": "material"
+			},
+			"f": {
+				"choices": [
+					"minecraft:polished_calcite_bricks"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:polished_calcite_brick_wall",
+		"result": {
+			"amount": 6,
+			"type": "minecraft:polished_calcite_brick_wall"
+		},
+		"shape": [
+			"abc",
+			"def"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "BUILDING",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			},
+			"b": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			},
+			"c": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			},
+			"d": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:polished_calcite_bricks",
+		"result": {
+			"amount": 4,
+			"type": "minecraft:polished_calcite_bricks"
+		},
+		"shape": [
+			"ab",
+			"cd"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "BUILDING",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			},
+			"b": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			},
+			"c": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:polished_calcite_slab",
+		"result": {
+			"amount": 6,
+			"type": "minecraft:polished_calcite_slab"
+		},
+		"shape": [
+			"abc"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "BUILDING",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			},
+			"d": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			},
+			"e": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			},
+			"g": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			},
+			"h": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			},
+			"i": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:polished_calcite_stairs",
+		"result": {
+			"amount": 4,
+			"type": "minecraft:polished_calcite_stairs"
+		},
+		"shape": [
+			"abc",
+			"def",
+			"ghi"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "MISC",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			},
+			"b": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			},
+			"c": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			},
+			"d": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			},
+			"e": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			},
+			"f": {
+				"choices": [
+					"minecraft:polished_calcite"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:polished_calcite_wall",
+		"result": {
+			"amount": 6,
+			"type": "minecraft:polished_calcite_wall"
 		},
 		"shape": [
 			"abc",
@@ -45574,6 +46302,184 @@
 		"result": {
 			"amount": 1,
 			"type": "minecraft:snow_block"
+		},
+		"shape": [
+			"ab",
+			"cd"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "BUILDING",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:snow_bricks"
+				],
+				"type": "material"
+			},
+			"b": {
+				"choices": [
+					"minecraft:snow_bricks"
+				],
+				"type": "material"
+			},
+			"c": {
+				"choices": [
+					"minecraft:snow_bricks"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:snow_brick_slab",
+		"result": {
+			"amount": 6,
+			"type": "minecraft:snow_brick_slab"
+		},
+		"shape": [
+			"abc"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "BUILDING",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:snow_bricks"
+				],
+				"type": "material"
+			},
+			"d": {
+				"choices": [
+					"minecraft:snow_bricks"
+				],
+				"type": "material"
+			},
+			"e": {
+				"choices": [
+					"minecraft:snow_bricks"
+				],
+				"type": "material"
+			},
+			"g": {
+				"choices": [
+					"minecraft:snow_bricks"
+				],
+				"type": "material"
+			},
+			"h": {
+				"choices": [
+					"minecraft:snow_bricks"
+				],
+				"type": "material"
+			},
+			"i": {
+				"choices": [
+					"minecraft:snow_bricks"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:snow_brick_stairs",
+		"result": {
+			"amount": 4,
+			"type": "minecraft:snow_brick_stairs"
+		},
+		"shape": [
+			"abc",
+			"def",
+			"ghi"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "MISC",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:snow_bricks"
+				],
+				"type": "material"
+			},
+			"b": {
+				"choices": [
+					"minecraft:snow_bricks"
+				],
+				"type": "material"
+			},
+			"c": {
+				"choices": [
+					"minecraft:snow_bricks"
+				],
+				"type": "material"
+			},
+			"d": {
+				"choices": [
+					"minecraft:snow_bricks"
+				],
+				"type": "material"
+			},
+			"e": {
+				"choices": [
+					"minecraft:snow_bricks"
+				],
+				"type": "material"
+			},
+			"f": {
+				"choices": [
+					"minecraft:snow_bricks"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:snow_brick_wall",
+		"result": {
+			"amount": 6,
+			"type": "minecraft:snow_brick_wall"
+		},
+		"shape": [
+			"abc",
+			"def"
+		],
+		"type": "shaped"
+	},
+	{
+		"category": "BUILDING",
+		"choiceMap": {
+			"a": {
+				"choices": [
+					"minecraft:snow_block"
+				],
+				"type": "material"
+			},
+			"b": {
+				"choices": [
+					"minecraft:snow_block"
+				],
+				"type": "material"
+			},
+			"c": {
+				"choices": [
+					"minecraft:snow_block"
+				],
+				"type": "material"
+			},
+			"d": {
+				"choices": [
+					"minecraft:snow_block"
+				],
+				"type": "material"
+			}
+		},
+		"group": "",
+		"key": "minecraft:snow_bricks",
+		"result": {
+			"amount": 4,
+			"type": "minecraft:snow_bricks"
 		},
 		"shape": [
 			"ab",

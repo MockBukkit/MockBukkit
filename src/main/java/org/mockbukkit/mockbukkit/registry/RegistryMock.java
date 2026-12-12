@@ -52,9 +52,12 @@ import org.mockbukkit.mockbukkit.inventory.meta.trim.TrimMaterialMock;
 import org.mockbukkit.mockbukkit.inventory.meta.trim.TrimPatternMock;
 import org.mockbukkit.mockbukkit.map.MapCursorTypeMock;
 import org.mockbukkit.mockbukkit.potion.PotionEffectTypeMock;
+import org.mockbukkit.mockbukkit.registry.tag.TagMock;
 import org.mockbukkit.mockbukkit.sound.JukeboxSongMock;
 import org.mockbukkit.mockbukkit.sound.MusicInstrumentMock;
 import org.mockbukkit.mockbukkit.sound.SoundMock;
+import org.mockbukkit.mockbukkit.tags.TagFactory;
+import org.mockbukkit.mockbukkit.tags.TagRegistry;
 import org.mockbukkit.mockbukkit.util.ResourceLoader;
 import org.mockbukkit.mockbukkit.world.TimelineMock;
 import org.mockbukkit.mockbukkit.world.WorldClockMock;
@@ -63,6 +66,8 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -73,11 +78,13 @@ public class RegistryMock<T extends Keyed> implements Registry<T>
 	 * These classes have registries that are an exception to the others, as they are wrappers to minecraft internals
 	 */
 	private final Map<NamespacedKey, T> keyedMap = new HashMap<>();
+	private final RegistryKey<T> registryKey;
 	private JsonArray keyedData;
 	private Function<JsonObject, T> constructor;
 
 	public RegistryMock(RegistryKey<T> key)
 	{
+		this.registryKey = key;
 		loadKeyedToRegistry(key);
 	}
 
@@ -213,13 +220,32 @@ public class RegistryMock<T extends Keyed> implements Registry<T>
 	@Override
 	public boolean hasTag(TagKey<T> tagKey)
 	{
-		throw new UnimplementedOperationException();
+		Preconditions.checkNotNull(tagKey, "tagKey");
+		Preconditions.checkArgument(this.registryKey.equals(tagKey.registryKey()), "Tag key belongs to a different registry");
+
+		TagRegistry tagRegistry = getTagRegistry();
+		NamespacedKey key = NamespacedKey.fromString(tagKey.key().asString());
+		return tagRegistry != null
+				&& key != null
+				&& key.getNamespace().equals(NamespacedKey.MINECRAFT)
+				&& RegistryMock.class.getResource("/tags/" + tagRegistry.getRegistry() + "/" + key.getKey() + ".json") != null;
 	}
 
 	@Override
 	public Tag<T> getTag(TagKey<T> tagKey)
 	{
-		throw new UnimplementedOperationException();
+		if (!hasTag(tagKey))
+		{
+			throw new NoSuchElementException("No value present");
+		}
+
+		TagRegistry tagRegistry = Objects.requireNonNull(getTagRegistry());
+		NamespacedKey key = Objects.requireNonNull(NamespacedKey.fromString(tagKey.key().asString()));
+		org.bukkit.Tag<?> sourceTag = TagFactory.createTag(tagRegistry, key);
+		Collection<T> values = sourceTag.getValues().stream()
+				.map(value -> this.getOrThrow(value.getKey()))
+				.toList();
+		return new TagMock<>(tagKey, values);
 	}
 
 	@Override
@@ -293,6 +319,11 @@ public class RegistryMock<T extends Keyed> implements Registry<T>
 				throw new IncompatiblePaperVersionException(e);
 			}
 		}
+	}
+
+	private TagRegistry getTagRegistry()
+	{
+		return TagRegistry.getByRegistryKey(this.registryKey);
 	}
 
 }

@@ -7,7 +7,10 @@ import org.bukkit.inventory.Merchant;
 import org.bukkit.inventory.view.builder.MerchantInventoryViewBuilder;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
+
+import java.util.function.Predicate;
 
 /**
  * Mock implementation of {@link MerchantInventoryViewBuilder}.
@@ -42,6 +45,13 @@ public class MerchantInventoryViewBuilderMock<V extends InventoryView> implement
 	{
 		this.title = title;
 		return this;
+	}
+
+	@Override
+	public @NonNull MerchantInventoryViewBuilder<V> validator(@Nullable Predicate<? super HumanEntity> validator)
+	{
+		// TODO Auto-generated method stub
+		throw new UnimplementedOperationException();
 	}
 
 	@Override

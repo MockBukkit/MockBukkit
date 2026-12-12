@@ -3,9 +3,10 @@ package org.mockbukkit.mockbukkit.fluid;
 import com.google.gson.JsonObject;
 import org.bukkit.Fluid;
 import org.bukkit.NamespacedKey;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 import org.mockbukkit.mockbukkit.util.OldKeyedEnumMock;
 
-public class FluidMock extends OldKeyedEnumMock<Fluid> implements Fluid
+public class FluidMock extends OldKeyedEnumMock<Fluid> implements Fluid, RegistryElementMock<Fluid>
 {
 
 	public FluidMock(String name, int ordinal, NamespacedKey key)

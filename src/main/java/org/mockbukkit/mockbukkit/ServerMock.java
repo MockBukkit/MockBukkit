@@ -59,7 +59,6 @@ import org.bukkit.boss.KeyedBossBar;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.configuration.serialization.ConfigurationSerialization;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityFactory;
@@ -2726,14 +2725,6 @@ public class ServerMock extends Server.Spigot implements Server
 		throw new UnimplementedOperationException();
 	}
 
-	@NotNull
-	@Override
-	public YamlConfiguration getConfig()
-	{
-		// TODO Auto-generated method stub
-		throw new UnimplementedOperationException();
-	}
-
 	@Override
 	@Deprecated
 	public void broadcast(@NotNull BaseComponent component)
@@ -2889,6 +2880,13 @@ public class ServerMock extends Server.Spigot implements Server
 
 	@Override
 	public void allowPausing(@NotNull Plugin plugin, boolean b)
+	{
+		//TODO Auto-generated method stub
+		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public @Nullable String getContact()
 	{
 		//TODO Auto-generated method stub
 		throw new UnimplementedOperationException();

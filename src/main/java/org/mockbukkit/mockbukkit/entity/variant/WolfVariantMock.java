@@ -3,9 +3,11 @@ package org.mockbukkit.mockbukkit.entity.variant;
 import com.google.gson.JsonObject;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Wolf;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NullMarked;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
-public class WolfVariantMock implements Wolf.Variant
+@NullMarked
+public class WolfVariantMock implements Wolf.Variant, RegistryElementMock<Wolf.Variant>
 {
 
 	private final NamespacedKey namespacedKey;
@@ -21,7 +23,7 @@ public class WolfVariantMock implements Wolf.Variant
 	}
 
 	@Override
-	public @NotNull NamespacedKey getKey()
+	public NamespacedKey getKey()
 	{
 		return namespacedKey;
 	}

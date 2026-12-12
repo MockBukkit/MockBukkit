@@ -36,13 +36,36 @@
 			"upgradeable": false
 		},
 		{
+			"effectType": "minecraft:freezing",
+			"extendable": true,
+			"instant": false,
+			"key": "minecraft:freezing",
+			"maxLevel": 1,
+			"name": "FREEZING",
+			"ordinal": 2,
+			"potionEffects": [
+				{
+					"ambient": false,
+					"amplifier": 0,
+					"duration": 900,
+					"icon": true,
+					"particles": true,
+					"type": "minecraft:freezing"
+				}
+			],
+			"requiredFeatures": [
+				"minecraft:vanilla"
+			],
+			"upgradeable": false
+		},
+		{
 			"effectType": "minecraft:instant_damage",
 			"extendable": false,
 			"instant": true,
 			"key": "minecraft:harming",
 			"maxLevel": 2,
 			"name": "HARMING",
-			"ordinal": 2,
+			"ordinal": 3,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -65,7 +88,7 @@
 			"key": "minecraft:healing",
 			"maxLevel": 2,
 			"name": "HEALING",
-			"ordinal": 3,
+			"ordinal": 4,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -88,7 +111,7 @@
 			"key": "minecraft:infested",
 			"maxLevel": 1,
 			"name": "INFESTED",
-			"ordinal": 4,
+			"ordinal": 5,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -111,7 +134,7 @@
 			"key": "minecraft:invisibility",
 			"maxLevel": 1,
 			"name": "INVISIBILITY",
-			"ordinal": 5,
+			"ordinal": 6,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -134,7 +157,7 @@
 			"key": "minecraft:leaping",
 			"maxLevel": 2,
 			"name": "LEAPING",
-			"ordinal": 6,
+			"ordinal": 7,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -157,7 +180,7 @@
 			"key": "minecraft:long_fire_resistance",
 			"maxLevel": 1,
 			"name": "LONG_FIRE_RESISTANCE",
-			"ordinal": 7,
+			"ordinal": 8,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -174,13 +197,36 @@
 			"upgradeable": false
 		},
 		{
+			"effectType": "minecraft:freezing",
+			"extendable": false,
+			"instant": false,
+			"key": "minecraft:long_freezing",
+			"maxLevel": 1,
+			"name": "LONG_FREEZING",
+			"ordinal": 9,
+			"potionEffects": [
+				{
+					"ambient": false,
+					"amplifier": 0,
+					"duration": 1800,
+					"icon": true,
+					"particles": true,
+					"type": "minecraft:freezing"
+				}
+			],
+			"requiredFeatures": [
+				"minecraft:vanilla"
+			],
+			"upgradeable": false
+		},
+		{
 			"effectType": "minecraft:invisibility",
 			"extendable": false,
 			"instant": false,
 			"key": "minecraft:long_invisibility",
 			"maxLevel": 1,
 			"name": "LONG_INVISIBILITY",
-			"ordinal": 8,
+			"ordinal": 10,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -203,7 +249,7 @@
 			"key": "minecraft:long_leaping",
 			"maxLevel": 1,
 			"name": "LONG_LEAPING",
-			"ordinal": 9,
+			"ordinal": 11,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -226,7 +272,7 @@
 			"key": "minecraft:long_night_vision",
 			"maxLevel": 1,
 			"name": "LONG_NIGHT_VISION",
-			"ordinal": 10,
+			"ordinal": 12,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -249,7 +295,7 @@
 			"key": "minecraft:long_poison",
 			"maxLevel": 1,
 			"name": "LONG_POISON",
-			"ordinal": 11,
+			"ordinal": 13,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -272,7 +318,7 @@
 			"key": "minecraft:long_regeneration",
 			"maxLevel": 1,
 			"name": "LONG_REGENERATION",
-			"ordinal": 12,
+			"ordinal": 14,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -295,7 +341,7 @@
 			"key": "minecraft:long_slow_falling",
 			"maxLevel": 1,
 			"name": "LONG_SLOW_FALLING",
-			"ordinal": 13,
+			"ordinal": 15,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -318,7 +364,7 @@
 			"key": "minecraft:long_slowness",
 			"maxLevel": 1,
 			"name": "LONG_SLOWNESS",
-			"ordinal": 14,
+			"ordinal": 16,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -341,7 +387,7 @@
 			"key": "minecraft:long_strength",
 			"maxLevel": 1,
 			"name": "LONG_STRENGTH",
-			"ordinal": 15,
+			"ordinal": 17,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -364,7 +410,7 @@
 			"key": "minecraft:long_swiftness",
 			"maxLevel": 1,
 			"name": "LONG_SWIFTNESS",
-			"ordinal": 16,
+			"ordinal": 18,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -387,7 +433,7 @@
 			"key": "minecraft:long_turtle_master",
 			"maxLevel": 1,
 			"name": "LONG_TURTLE_MASTER",
-			"ordinal": 17,
+			"ordinal": 19,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -418,7 +464,7 @@
 			"key": "minecraft:long_water_breathing",
 			"maxLevel": 1,
 			"name": "LONG_WATER_BREATHING",
-			"ordinal": 18,
+			"ordinal": 20,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -441,7 +487,7 @@
 			"key": "minecraft:long_weakness",
 			"maxLevel": 1,
 			"name": "LONG_WEAKNESS",
-			"ordinal": 19,
+			"ordinal": 21,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -464,7 +510,7 @@
 			"key": "minecraft:luck",
 			"maxLevel": 1,
 			"name": "LUCK",
-			"ordinal": 20,
+			"ordinal": 22,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -486,7 +532,7 @@
 			"key": "minecraft:mundane",
 			"maxLevel": 1,
 			"name": "MUNDANE",
-			"ordinal": 21,
+			"ordinal": 23,
 			"requiredFeatures": [
 				"minecraft:vanilla"
 			],
@@ -499,7 +545,7 @@
 			"key": "minecraft:night_vision",
 			"maxLevel": 1,
 			"name": "NIGHT_VISION",
-			"ordinal": 22,
+			"ordinal": 24,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -522,7 +568,7 @@
 			"key": "minecraft:oozing",
 			"maxLevel": 1,
 			"name": "OOZING",
-			"ordinal": 23,
+			"ordinal": 25,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -545,7 +591,7 @@
 			"key": "minecraft:poison",
 			"maxLevel": 2,
 			"name": "POISON",
-			"ordinal": 24,
+			"ordinal": 26,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -568,7 +614,7 @@
 			"key": "minecraft:regeneration",
 			"maxLevel": 2,
 			"name": "REGENERATION",
-			"ordinal": 25,
+			"ordinal": 27,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -591,7 +637,7 @@
 			"key": "minecraft:slow_falling",
 			"maxLevel": 1,
 			"name": "SLOW_FALLING",
-			"ordinal": 26,
+			"ordinal": 28,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -614,7 +660,7 @@
 			"key": "minecraft:slowness",
 			"maxLevel": 2,
 			"name": "SLOWNESS",
-			"ordinal": 27,
+			"ordinal": 29,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -637,7 +683,7 @@
 			"key": "minecraft:strength",
 			"maxLevel": 2,
 			"name": "STRENGTH",
-			"ordinal": 28,
+			"ordinal": 30,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -660,7 +706,7 @@
 			"key": "minecraft:strong_harming",
 			"maxLevel": 1,
 			"name": "STRONG_HARMING",
-			"ordinal": 29,
+			"ordinal": 31,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -683,7 +729,7 @@
 			"key": "minecraft:strong_healing",
 			"maxLevel": 1,
 			"name": "STRONG_HEALING",
-			"ordinal": 30,
+			"ordinal": 32,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -706,7 +752,7 @@
 			"key": "minecraft:strong_leaping",
 			"maxLevel": 1,
 			"name": "STRONG_LEAPING",
-			"ordinal": 31,
+			"ordinal": 33,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -729,7 +775,7 @@
 			"key": "minecraft:strong_poison",
 			"maxLevel": 1,
 			"name": "STRONG_POISON",
-			"ordinal": 32,
+			"ordinal": 34,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -752,7 +798,7 @@
 			"key": "minecraft:strong_regeneration",
 			"maxLevel": 1,
 			"name": "STRONG_REGENERATION",
-			"ordinal": 33,
+			"ordinal": 35,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -775,7 +821,7 @@
 			"key": "minecraft:strong_slowness",
 			"maxLevel": 1,
 			"name": "STRONG_SLOWNESS",
-			"ordinal": 34,
+			"ordinal": 36,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -798,7 +844,7 @@
 			"key": "minecraft:strong_strength",
 			"maxLevel": 1,
 			"name": "STRONG_STRENGTH",
-			"ordinal": 35,
+			"ordinal": 37,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -821,7 +867,7 @@
 			"key": "minecraft:strong_swiftness",
 			"maxLevel": 1,
 			"name": "STRONG_SWIFTNESS",
-			"ordinal": 36,
+			"ordinal": 38,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -844,7 +890,7 @@
 			"key": "minecraft:strong_turtle_master",
 			"maxLevel": 1,
 			"name": "STRONG_TURTLE_MASTER",
-			"ordinal": 37,
+			"ordinal": 39,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -875,7 +921,7 @@
 			"key": "minecraft:swiftness",
 			"maxLevel": 2,
 			"name": "SWIFTNESS",
-			"ordinal": 38,
+			"ordinal": 40,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -897,7 +943,7 @@
 			"key": "minecraft:thick",
 			"maxLevel": 1,
 			"name": "THICK",
-			"ordinal": 39,
+			"ordinal": 41,
 			"requiredFeatures": [
 				"minecraft:vanilla"
 			],
@@ -910,7 +956,7 @@
 			"key": "minecraft:turtle_master",
 			"maxLevel": 2,
 			"name": "TURTLE_MASTER",
-			"ordinal": 40,
+			"ordinal": 42,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -940,7 +986,7 @@
 			"key": "minecraft:water",
 			"maxLevel": 1,
 			"name": "WATER",
-			"ordinal": 41,
+			"ordinal": 43,
 			"requiredFeatures": [
 				"minecraft:vanilla"
 			],
@@ -953,7 +999,7 @@
 			"key": "minecraft:water_breathing",
 			"maxLevel": 1,
 			"name": "WATER_BREATHING",
-			"ordinal": 42,
+			"ordinal": 44,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -976,7 +1022,7 @@
 			"key": "minecraft:weakness",
 			"maxLevel": 1,
 			"name": "WEAKNESS",
-			"ordinal": 43,
+			"ordinal": 45,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -999,7 +1045,7 @@
 			"key": "minecraft:weaving",
 			"maxLevel": 1,
 			"name": "WEAVING",
-			"ordinal": 44,
+			"ordinal": 46,
 			"potionEffects": [
 				{
 					"ambient": false,
@@ -1022,7 +1068,7 @@
 			"key": "minecraft:wind_charged",
 			"maxLevel": 1,
 			"name": "WIND_CHARGED",
-			"ordinal": 45,
+			"ordinal": 47,
 			"potionEffects": [
 				{
 					"ambient": false,

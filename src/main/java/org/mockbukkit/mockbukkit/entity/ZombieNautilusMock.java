@@ -7,11 +7,12 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ZombieNautilus;
 import org.jspecify.annotations.NullMarked;
 import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
 import java.util.UUID;
 
 @NullMarked
-public class ZombieNautilusMock extends AbstractNautilusMock implements ZombieNautilus
+public class ZombieNautilusMock extends AbstractNautilusMock implements ZombieNautilus, RegistryElementMock<ZombieNautilus>
 {
 	private Variant variant = Variant.TEMPERATE;
 
@@ -45,7 +46,7 @@ public class ZombieNautilusMock extends AbstractNautilusMock implements ZombieNa
 		return EntityType.ZOMBIE_NAUTILUS;
 	}
 
-	public static class VariantMock implements Variant
+	public static class VariantMock implements Variant, RegistryElementMock<Variant>
 	{
 
 		private final NamespacedKey key;

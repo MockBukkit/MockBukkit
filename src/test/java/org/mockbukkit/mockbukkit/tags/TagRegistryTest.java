@@ -1,5 +1,6 @@
 package org.mockbukkit.mockbukkit.tags;
 
+import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.Fluid;
 import org.bukkit.GameEvent;
 import org.bukkit.Material;
@@ -11,17 +12,33 @@ import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockbukkit.mockbukkit.MockBukkitExtension;
 
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockBukkitExtension.class)
 class TagRegistryTest
 {
+
+	@ParameterizedTest
+	@EnumSource(TagRegistry.class)
+	void getByRegistryKeyReturnsMatchingTagRegistry(TagRegistry tagRegistry)
+	{
+		assertEquals(tagRegistry, TagRegistry.getByRegistryKey(tagRegistry.getTagRegistryKey()));
+	}
+
+	@Test
+	void getByRegistryKeyReturnsNullWhenNoMatchingTagRegistry()
+	{
+		assertNull(TagRegistry.getByRegistryKey(RegistryKey.STRUCTURE));
+	}
 
 	@Nested
 	class Blocks
@@ -110,7 +127,7 @@ class TagRegistryTest
 		{
 			@NotNull Map<NamespacedKey, Tag<?>> actual = TagRegistry.FLUIDS.getTags();
 			assertNotNull(actual);
-			assertEquals(10, actual.size());
+			assertEquals(11, actual.size());
 		}
 
 		@Test
@@ -162,7 +179,7 @@ class TagRegistryTest
 		{
 			@NotNull Map<NamespacedKey, Tag<?>> actual = TagRegistry.DAMAGE_TYPES.getTags();
 			assertNotNull(actual);
-			assertEquals(36, actual.size());
+			assertEquals(38, actual.size());
 		}
 
 		@Test

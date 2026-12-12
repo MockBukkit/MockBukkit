@@ -5,11 +5,12 @@ import com.google.gson.JsonObject;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Cow;
 import org.jspecify.annotations.NullMarked;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
 import java.util.Objects;
 
 @NullMarked
-public class CowSoundVariantMock implements Cow.SoundVariant
+public class CowSoundVariantMock implements Cow.SoundVariant, RegistryElementMock<Cow.SoundVariant>
 {
 
 	public static CowSoundVariantMock from(JsonObject jsonObject)
