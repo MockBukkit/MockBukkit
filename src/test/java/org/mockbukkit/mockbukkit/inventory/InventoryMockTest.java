@@ -5,6 +5,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.Chest;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryType;
@@ -703,6 +705,20 @@ class InventoryMockTest
 		Location location = inventory.getLocation();
 
 		assertNotNull(location);
+		assertEquals(expectedLocation, location);
+	}
+
+	@Test
+	void getLocation_WithChestHolder_ReturnsBlockLocation()
+	{
+		World world = server.addSimpleWorld("world");
+		Block block = world.getBlockAt(3, 64, 7);
+		block.setType(Material.CHEST);
+		Location expectedLocation = block.getLocation();
+
+		Chest chest = (Chest) block.getState();
+		Location location = chest.getInventory().getLocation();
+
 		assertEquals(expectedLocation, location);
 	}
 
