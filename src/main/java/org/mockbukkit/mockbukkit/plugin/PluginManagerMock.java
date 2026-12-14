@@ -4,6 +4,9 @@ import com.destroystokyo.paper.event.server.ServerExceptionEvent;
 import com.destroystokyo.paper.exception.ServerEventException;
 import com.google.common.base.Preconditions;
 import io.papermc.paper.plugin.PermissionManager;
+import io.papermc.paper.plugin.bootstrap.BootstrapContext;
+import io.papermc.paper.plugin.bootstrap.PluginBootstrap;
+import io.papermc.paper.plugin.bootstrap.PluginProviderContext;
 import io.papermc.paper.plugin.configuration.PluginMeta;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.PluginCommandUtils;
@@ -36,13 +39,16 @@ import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
 import org.mockbukkit.mockbukkit.plugin.lifecycle.event.LifecycleEventRunnerMock;
 import org.mockbukkit.mockbukkit.scheduler.BukkitSchedulerMock;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -449,7 +455,8 @@ public class PluginManagerMock extends PermissionManagerMock implements PluginMa
 	}
 
 	/**
-	 * Load a plugin from a class. It will use the system resource {@code plugin.yml} as the resource file.
+	 * Load a plugin from a class using an explicitly supplied description. This overload
+	 * does not discover or run descriptor-declared bootstrap code.
 	 *
 	 * @param description The {@link PluginDescriptionFile} that contains information about the plugin.
 	 * @param class1      The plugin to load.
@@ -459,12 +466,23 @@ public class PluginManagerMock extends PermissionManagerMock implements PluginMa
 	public @NotNull Plugin loadPlugin(@NotNull Class<? extends Plugin> class1, @NotNull PluginDescriptionFile description,
 									  @NotNull Object @NotNull [] parameters)
 	{
+		return loadPlugin(class1, description, parameters, null);
+	}
+
+	private @NotNull Plugin loadPlugin(@NotNull Class<? extends Plugin> class1, @NotNull PluginDescriptionFile description,
+									  @NotNull Object @NotNull [] parameters, @Nullable String bootstrapper)
+	{
 		Preconditions.checkNotNull(class1, "Class cannot be null");
 		Preconditions.checkNotNull(description, "Description cannot be null");
 		Preconditions.checkNotNull(parameters, "Parameters cannot be null");
 		try
 		{
-			class1 = createClassLoader(description).loadProxyClass(class1);
+			MockBukkitConfiguredPluginClassLoader classLoader = createClassLoader(description);
+			if (bootstrapper != null)
+			{
+				runBootstrap(class1, bootstrapper, classLoader.bootstrapContext());
+			}
+			class1 = classLoader.loadProxyClass(class1);
 
 			List<Class<?>> types = new ArrayList<>();
 			for (Object parameter : parameters)
@@ -483,6 +501,30 @@ public class PluginManagerMock extends PermissionManagerMock implements PluginMa
 		catch (ReflectiveOperationException | IOException e)
 		{
 			throw new PluginLoadException("Failed to instantiate plugin", e);
+		}
+	}
+
+	private static void runBootstrap(Class<? extends Plugin> pluginClass, String bootstrapperName,
+									 BootstrapContext context)
+	{
+		try
+		{
+			Class<? extends PluginBootstrap> bootstrapperClass = Class.forName(bootstrapperName, false,
+					pluginClass.getClassLoader()).asSubclass(PluginBootstrap.class);
+			if (bootstrapperClass.getMethod("createPlugin", PluginProviderContext.class)
+					.getDeclaringClass() != PluginBootstrap.class)
+			{
+				throw new PluginLoadException("MockBukkit does not support a custom PluginBootstrap#createPlugin");
+			}
+			bootstrapperClass.getConstructor().newInstance().bootstrap(context);
+		}
+		catch (PluginLoadException e)
+		{
+			throw e;
+		}
+		catch (ReflectiveOperationException | RuntimeException e)
+		{
+			throw new PluginLoadException("Failed to bootstrap plugin using " + bootstrapperName, e);
 		}
 	}
 
@@ -518,7 +560,9 @@ public class PluginManagerMock extends PermissionManagerMock implements PluginMa
 	}
 
 	/**
-	 * Load a plugin from a class. It will use the system resource {@code plugin.yml} as the resource file.
+	 * Load a plugin from a class using its matching {@code paper-plugin.yml} or {@code plugin.yml}.
+	 * A descriptor-declared Paper bootstrapper runs before the plugin is constructed. Custom
+	 * {@link PluginBootstrap#createPlugin(PluginProviderContext)} factories and bootstrap lifecycle events are not supported.
 	 *
 	 * @param class1     The plugin to load.
 	 * @param parameters Extra parameters to pass on to the plugin constructor.
@@ -526,17 +570,17 @@ public class PluginManagerMock extends PermissionManagerMock implements PluginMa
 	 */
 	public @NotNull Plugin loadPlugin(@NotNull Class<? extends Plugin> class1, Object @NotNull [] parameters)
 	{
-		PluginDescriptionFile description;
+		FoundDescription found;
 		try
 		{
-			description = findPluginDescription(class1);
+			found = findPluginDescription(class1);
 		}
 		catch (IOException | InvalidDescriptionException ignored)
 		{
-			description = new PluginDescriptionFile(class1.getSimpleName(), "0.0.0", class1.getName());
+			found = new FoundDescription(new PluginDescriptionFile(class1.getSimpleName(), "0.0.0", class1.getName()), null);
 		}
 
-		return loadPlugin(class1, description, parameters);
+		return loadPlugin(class1, found.description(), parameters, found.bootstrapper());
 	}
 
 	/**
@@ -548,7 +592,7 @@ public class PluginManagerMock extends PermissionManagerMock implements PluginMa
 	 * @throws IOException                 Thrown when the file wan't be found or loaded.
 	 * @throws InvalidDescriptionException If the plugin description file is formatted incorrectly.
 	 */
-	private @NotNull PluginDescriptionFile findPluginDescription(@NotNull Class<? extends Plugin> class1)
+	private @NotNull FoundDescription findPluginDescription(@NotNull Class<? extends Plugin> class1)
 			throws IOException, InvalidDescriptionException
 	{
 		Preconditions.checkNotNull(class1, "Class cannot be null");
@@ -558,11 +602,16 @@ public class PluginManagerMock extends PermissionManagerMock implements PluginMa
 			while (resources.hasMoreElements())
 			{
 				URL url = resources.nextElement();
-				PluginDescriptionFile description = new PluginDescriptionFile(url.openStream());
-				String mainClass = description.getMain();
-				if (class1.getName().equals(mainClass))
+				try (var stream = url.openStream())
 				{
-					return description;
+					byte[] bytes = stream.readAllBytes();
+					PluginDescriptionFile description = new PluginDescriptionFile(new ByteArrayInputStream(bytes));
+					if (class1.getName().equals(description.getMain()))
+					{
+						var reader = new InputStreamReader(new ByteArrayInputStream(bytes), StandardCharsets.UTF_8);
+						String bootstrapper = YamlConfiguration.loadConfiguration(reader).getString("bootstrapper");
+						return new FoundDescription(description, bootstrapper);
+					}
 				}
 			}
 		}
@@ -579,11 +628,15 @@ public class PluginManagerMock extends PermissionManagerMock implements PluginMa
 			String mainClass = description.getMain();
 			if (class1.getName().equals(mainClass))
 			{
-				return description;
+				return new FoundDescription(description, null);
 			}
 		}
 		throw new FileNotFoundException(
    			"Could not find file paper-plugin.yml or plugin.yml. Maybe forgot to add the 'main' property?");
+	}
+
+	private record FoundDescription(PluginDescriptionFile description, @Nullable String bootstrapper)
+	{
 	}
 
 	@Override

@@ -2,6 +2,7 @@ package org.mockbukkit.mockbukkit.plugin;
 
 import com.destroystokyo.paper.utils.PaperPluginLogger;
 import com.google.common.base.Preconditions;
+import io.papermc.paper.plugin.bootstrap.BootstrapContext;
 import io.papermc.paper.plugin.configuration.PluginMeta;
 import io.papermc.paper.plugin.provider.classloader.ConfiguredPluginClassLoader;
 import io.papermc.paper.plugin.provider.classloader.PluginClassLoaderGroup;
@@ -53,6 +54,11 @@ public class MockBukkitConfiguredPluginClassLoader extends URLClassLoader implem
 	public void setJarFile(JarFile jarFile)
 	{
 		this.jarFile = jarFile;
+	}
+
+	BootstrapContext bootstrapContext()
+	{
+		return new BootstrapContextMock(description, dataFolder.toPath(), pluginFile.toPath());
 	}
 
 	@Override
