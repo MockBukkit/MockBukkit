@@ -59,31 +59,11 @@ MockBukkit can easily be included in your project using either Maven or gradle.
 <details>
 <summary><h3>Adding MockBukkit via Gradle</h3></summary>
 
-MockBukkit can easily be included in Gradle using the Maven Central and PaperMC repositories.
-Make sure to update the version as necessary.
+MockBukkit can be added to Gradle using Maven Central and the PaperMC repository. Add both MockBukkit
+and the matching Paper API to the test classpath. Use the `Paper-Version` entry in MockBukkit's
+`META-INF/MANIFEST.MF` to find the Paper API version for the MockBukkit release you use.
 
-First add this new variable, this will allow you to pull the right paper api version from the mockbukkit dependency:
-
-```gradle
-def getMockBukkitPaperVersion() {
-    def mockbukkitJar = configurations.testImplementation
-        .resolve()
-        .find { it.name.startsWith('mockbukkit-') }
-    
-    if (mockbukkitJar) {
-        def jarFile = new java.util.jar.JarFile(mockbukkitJar)
-        def manifest = jarFile.manifest
-        def paperVersion = manifest.mainAttributes.getValue('Paper-Version')
-        jarFile.close()
-        return paperVersion ?: '1.21-R0.1-SNAPSHOT'
-    }
-    return '1.21-R0.1-SNAPSHOT'
-}
-
-ext.paperVersion = getMockBukkitPaperVersion()
-```
-
-Now add the dependencies:
+For example, MockBukkit 4.134.1 was built against Paper API 26.3 build 272:
 
 ```gradle
 repositories {
@@ -91,8 +71,12 @@ repositories {
     maven { url 'https://repo.papermc.io/repository/maven-public/' }
 }
 
+def mockBukkitVersion = '4.134.1'
+def paperVersion = '26.3.build.272-stable'
+
 dependencies {
-    testImplementation 'org.mockbukkit.mockbukkit:mockbukkit-v26.3:${paperVersion}'
+    testImplementation "org.mockbukkit.mockbukkit:mockbukkit-v26.3:${mockBukkitVersion}"
+    testImplementation "io.papermc.paper:paper-api:${paperVersion}"
 }
 ```
 
@@ -105,9 +89,11 @@ repositories {
     maven { url 'https://repo.papermc.io/repository/maven-public/' }
 }
 
+def paperVersion = '26.3.build.272-stable' // Use the Paper-Version for the chosen build.
+
 dependencies {
     testImplementation 'com.github.MockBukkit:MockBukkit:v26.3-SNAPSHOT'
-    testImplementation 'io.papermc.paper:paper-api:${paperVersion}'
+    testImplementation "io.papermc.paper:paper-api:${paperVersion}"
 }
 ```
 
@@ -222,8 +208,7 @@ use [JitPack](https://jitpack.io/#MockBukkit/MockBukkit) as your maven repositor
 </dependencies>
 ```
 
-Note: use `v26.3-SNAPSHOT` to test against Paper API 26.2, or any other version if
-the [branch](https://github.com/MockBukkit/MockBukkit/branches) exists.
+Note: use a MockBukkit build for the same Paper API version. See the [available branches](https://github.com/MockBukkit/MockBukkit/branches) for older versions.
 These branches will not be receiving patches actively, but any issues will be resolved and any pull requests on them
 will be accepted.
 This is because back-porting every single patch on every branch is incredibly time-consuming and slows down the
