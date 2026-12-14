@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.file.Path;
 import java.util.jar.JarFile;
 import java.util.zip.ZipEntry;
 
@@ -56,9 +57,9 @@ public class MockBukkitConfiguredPluginClassLoader extends URLClassLoader implem
 		this.jarFile = jarFile;
 	}
 
-	BootstrapContext bootstrapContext()
+	BootstrapContext bootstrapContext(Path pluginSource)
 	{
-		return new BootstrapContextMock(description, dataFolder.toPath(), pluginFile.toPath());
+		return new BootstrapContextMock(description, dataFolder.toPath(), pluginSource);
 	}
 
 	@Override

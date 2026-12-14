@@ -47,6 +47,7 @@ import java.io.InputStreamReader;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -480,7 +481,7 @@ public class PluginManagerMock extends PermissionManagerMock implements PluginMa
 			MockBukkitConfiguredPluginClassLoader classLoader = createClassLoader(description);
 			if (bootstrapper != null)
 			{
-				runBootstrap(class1, bootstrapper, classLoader.bootstrapContext());
+				runBootstrap(class1, bootstrapper, classLoader.bootstrapContext(getPluginSource(class1)));
 			}
 			class1 = classLoader.loadProxyClass(class1);
 
@@ -504,6 +505,23 @@ public class PluginManagerMock extends PermissionManagerMock implements PluginMa
 		}
 	}
 
+	private static Path getPluginSource(Class<? extends Plugin> pluginClass)
+	{
+		var codeSource = pluginClass.getProtectionDomain().getCodeSource();
+		if (codeSource == null || codeSource.getLocation() == null)
+		{
+			throw new PluginLoadException("Cannot determine plugin source for " + pluginClass.getName());
+		}
+		try
+		{
+			return Path.of(codeSource.getLocation().toURI());
+		}
+		catch (URISyntaxException | IllegalArgumentException e)
+		{
+			throw new PluginLoadException("Cannot determine plugin source for " + pluginClass.getName(), e);
+		}
+	}
+
 	private static void runBootstrap(Class<? extends Plugin> pluginClass, String bootstrapperName,
 									 BootstrapContext context)
 	{
@@ -516,7 +534,9 @@ public class PluginManagerMock extends PermissionManagerMock implements PluginMa
 			{
 				throw new PluginLoadException("MockBukkit does not support a custom PluginBootstrap#createPlugin");
 			}
-			bootstrapperClass.getConstructor().newInstance().bootstrap(context);
+			Constructor<? extends PluginBootstrap> constructor = bootstrapperClass.getDeclaredConstructor();
+			constructor.setAccessible(true);
+			constructor.newInstance().bootstrap(context);
 		}
 		catch (PluginLoadException e)
 		{

@@ -32,6 +32,7 @@ import org.mockbukkit.mockbukkit.exception.EventHandlerException;
 import org.mockbukkit.mockbukkit.exception.PluginLoadException;
 
 import java.lang.reflect.Field;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -434,7 +435,7 @@ class PluginManagerMockTest
 	}
 
 	@Test
-	void loadPlugin_WithPaperPluginYml_BootstrapsBeforeConstructionAndOnLoad()
+	void loadPlugin_WithPaperPluginYml_BootstrapsBeforeConstructionAndOnLoad() throws Exception
 	{
 		PaperTestBootstrap.steps.clear();
 		PaperTestPlugin loadedPlugin = MockBukkit.load(PaperTestPlugin.class);
@@ -443,6 +444,9 @@ class PluginManagerMockTest
 		assertEquals("0.1.0", loadedPlugin.getDescription().getVersion());
 		assertEquals(List.of("bootstrap", "construct", "load"), PaperTestBootstrap.steps);
 		assertEquals(loadedPlugin.getDataFolder().toPath(), PaperTestBootstrap.dataDirectory);
+		Path expectedSource = Path.of(PaperTestPlugin.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+		assertEquals(expectedSource, PaperTestBootstrap.pluginSource);
+		assertTrue(Files.isRegularFile(PaperTestBootstrap.pluginSource.resolve(PaperTestPlugin.class.getName().replace('.', '/') + ".class")));
 	}
 
 	@Test
@@ -463,17 +467,23 @@ class PluginManagerMockTest
 		}
 	}
 
-	public static class PaperTestBootstrap implements PluginBootstrap
+	static class PaperTestBootstrap implements PluginBootstrap
 	{
 		private static final List<String> steps = new ArrayList<>();
 		private static Path dataDirectory;
+		private static Path pluginSource;
 		private static boolean fail;
+
+		private PaperTestBootstrap()
+		{
+		}
 
 		@Override
 		public void bootstrap(@NotNull BootstrapContext context)
 		{
 			assertEquals("MockBukkitTestPaperPlugin", context.getConfiguration().getName());
 			dataDirectory = context.getDataDirectory();
+			pluginSource = context.getPluginSource();
 			steps.add("bootstrap");
 			if (fail)
 			{
