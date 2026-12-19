@@ -4,6 +4,7 @@ import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.TypedKey;
 import io.papermc.paper.registry.tag.Tag;
+import io.papermc.paper.registry.tag.TagKey;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Keyed;
 import org.bukkit.NamespacedKey;
@@ -27,6 +28,7 @@ import org.mockbukkit.mockbukkit.tags.TagRegistry;
 import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -165,6 +167,67 @@ class RegistryMockTest
 		@Nullable NamespacedKey actual = Registry.BLOCK.getKey(key);
 		assertNotNull(actual);
 		assertEquals("minecraft:stone", actual.asString());
+	}
+
+	@Test
+	void keyStream_LoadsRegistry()
+	{
+		RegistryMock<Structure> registry = new RegistryMock<>(RegistryKey.STRUCTURE);
+		assertTrue(registry.keyStream().anyMatch(key -> key.equals(Structure.MANSION.getKey())));
+	}
+
+	@Test
+	void hasTag_KnownTag_ReturnsTrue()
+	{
+		RegistryMock<ItemType> registry = new RegistryMock<>(RegistryKey.ITEM);
+		assertTrue(registry.hasTag(TagKey.create(RegistryKey.ITEM, Key.key("minecraft", "swords"))));
+	}
+
+	@Test
+	void hasTag_UnknownTag_ReturnsFalse()
+	{
+		RegistryMock<ItemType> registry = new RegistryMock<>(RegistryKey.ITEM);
+		assertFalse(registry.hasTag(TagKey.create(RegistryKey.ITEM, Key.key("minecraft", "not_a_tag"))));
+	}
+
+	@Test
+	void hasTag_UnsupportedRegistry_ThrowsUnsupportedOperationException()
+	{
+		RegistryMock<Structure> registry = new RegistryMock<>(RegistryKey.STRUCTURE);
+		TagKey<Structure> tagKey = TagKey.create(RegistryKey.STRUCTURE, Key.key("minecraft", "village"));
+		assertThrows(UnsupportedOperationException.class, () -> registry.hasTag(tagKey));
+	}
+
+	@Test
+	void getTag_UnknownTag_ThrowsNoSuchElementException()
+	{
+		RegistryMock<ItemType> registry = new RegistryMock<>(RegistryKey.ITEM);
+		TagKey<ItemType> tagKey = TagKey.create(RegistryKey.ITEM, Key.key("minecraft", "not_a_tag"));
+		assertThrows(NoSuchElementException.class, () -> registry.getTag(tagKey));
+	}
+
+	@Test
+	void getTag_UnsupportedRegistry_ThrowsUnsupportedOperationException()
+	{
+		RegistryMock<Structure> registry = new RegistryMock<>(RegistryKey.STRUCTURE);
+		TagKey<Structure> tagKey = TagKey.create(RegistryKey.STRUCTURE, Key.key("minecraft", "village"));
+		assertThrows(UnsupportedOperationException.class, () -> registry.getTag(tagKey));
+	}
+
+	@Test
+	void enum_Registry_LoadsUnderTurkishLocale()
+	{
+		Locale previous = Locale.getDefault();
+		Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+		try
+		{
+			RegistryMock<EntityType> registry = new RegistryMock<>(RegistryKey.ENTITY_TYPE);
+			assertEquals(EntityType.ZOMBIE, registry.get(NamespacedKey.minecraft("zombie")));
+		}
+		finally
+		{
+			Locale.setDefault(previous);
+		}
 	}
 
 	@Test
