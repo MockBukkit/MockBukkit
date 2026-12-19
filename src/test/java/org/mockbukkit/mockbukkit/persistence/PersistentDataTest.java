@@ -16,11 +16,14 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockbukkit.mockbukkit.inventory.ItemStackMock;
 import org.mockbukkit.mockbukkit.inventory.meta.ItemMetaMock;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockBukkitExtension.class)
@@ -176,6 +179,37 @@ class PersistentDataTest
 		container.set(key, PersistentDataType.STRING, "Hello world");
 		assertTrue(container.has(key));
 		assertFalse(container.has(key2));
+	}
+
+	@Test
+	void testListWrongElementTypeThrows()
+	{
+		PersistentDataContainer container = new PersistentDataContainerMock();
+		NamespacedKey key = getRandomKey();
+		container.set(key, PersistentDataType.LIST.strings(), List.of("value"));
+
+		assertThrows(IllegalArgumentException.class, () -> container.get(key, PersistentDataType.LIST.integers()));
+	}
+
+	@Test
+	void testListWrongElementTypeNotHas()
+	{
+		PersistentDataContainer container = new PersistentDataContainerMock();
+		NamespacedKey key = getRandomKey();
+		container.set(key, PersistentDataType.LIST.strings(), List.of("value"));
+
+		assertFalse(container.has(key, PersistentDataType.LIST.integers()));
+		assertTrue(container.has(key, PersistentDataType.LIST.strings()));
+	}
+
+	@Test
+	void testListSameElementTypeRoundTrip()
+	{
+		PersistentDataContainer container = new PersistentDataContainerMock();
+		NamespacedKey key = getRandomKey();
+		container.set(key, PersistentDataType.LIST.integers(), List.of(1, 2, 3));
+
+		assertEquals(List.of(1, 2, 3), container.get(key, PersistentDataType.LIST.integers()));
 	}
 
 }
