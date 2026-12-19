@@ -278,8 +278,7 @@ public class MockBukkitInternalAPIBridge implements InternalAPIBridge
 	@Override
 	public Predicate<CommandSourceStack> hasPermission(String permission)
 	{
-		//TODO: Auto-generated method stub
-		throw new UnimplementedOperationException();
+		return source -> source.getSender().hasPermission(permission);
 	}
 
 }
