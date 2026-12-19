@@ -8,6 +8,7 @@ import io.papermc.paper.entity.poi.PoiTypeMock;
 import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.tag.Tag;
 import io.papermc.paper.registry.tag.TagKey;
+import net.kyori.adventure.key.Key;
 import org.bukkit.Keyed;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -81,6 +82,7 @@ public class RegistryMock<T extends Keyed> implements Registry<T>
 	private final RegistryKey<T> registryKey;
 	private JsonArray keyedData;
 	private Function<JsonObject, T> constructor;
+	private Collection<Tag<T>> tags;
 
 	public RegistryMock(RegistryKey<T> key)
 	{
@@ -251,7 +253,20 @@ public class RegistryMock<T extends Keyed> implements Registry<T>
 	@Override
 	public Collection<Tag<T>> getTags()
 	{
-		throw new UnimplementedOperationException();
+		TagRegistry tagRegistry = getTagRegistry();
+		if (tagRegistry == null)
+		{
+			throw new UnsupportedOperationException("Registry " + this.registryKey + " does not support tags");
+		}
+
+		if (this.tags == null)
+		{
+			this.tags = tagRegistry.getTags().keySet().stream()
+					.map(key -> TagKey.create(this.registryKey, Key.key(key.getNamespace(), key.getKey())))
+					.map(this::getTag)
+					.toList();
+		}
+		return this.tags;
 	}
 
 	@Override

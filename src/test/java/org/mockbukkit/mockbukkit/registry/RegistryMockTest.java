@@ -3,11 +3,14 @@ package org.mockbukkit.mockbukkit.registry;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.TypedKey;
+import io.papermc.paper.registry.tag.Tag;
+import net.kyori.adventure.key.Key;
 import org.bukkit.Keyed;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.block.BlockType;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.entity.EntityType;
 import org.bukkit.generator.structure.Structure;
 import org.bukkit.inventory.ItemType;
 import org.jspecify.annotations.NonNull;
@@ -15,20 +18,27 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockbukkit.mockbukkit.MockBukkitExtension;
 import org.mockbukkit.mockbukkit.exception.InternalDataLoadException;
+import org.mockbukkit.mockbukkit.tags.TagRegistry;
 
 import java.lang.reflect.Field;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.NoSuchElementException;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -155,6 +165,72 @@ class RegistryMockTest
 		@Nullable NamespacedKey actual = Registry.BLOCK.getKey(key);
 		assertNotNull(actual);
 		assertEquals("minecraft:stone", actual.asString());
+	}
+
+	@Test
+	void getTags_SupportedRegistry_ReturnsAllTags()
+	{
+		RegistryMock<ItemType> registry = new RegistryMock<>(RegistryKey.ITEM);
+		Collection<Tag<ItemType>> tags = registry.getTags();
+
+		assertNotNull(tags);
+		assertFalse(tags.isEmpty());
+
+		Tag<ItemType> swords = tags.stream()
+				.filter(tag -> tag.tagKey().key().equals(Key.key("minecraft", "swords")))
+				.findFirst()
+				.orElse(null);
+		assertNotNull(swords);
+		assertEquals(RegistryKey.ITEM, swords.registryKey());
+		assertTrue(swords.contains(RegistryKey.ITEM.typedKey(Key.key("minecraft", "diamond_sword"))));
+		assertEquals(registry.getTag(swords.tagKey()).resolve(), swords.resolve());
+	}
+
+	@Test
+	void getTags_UnsupportedRegistry_ThrowsUnsupportedOperationException()
+	{
+		RegistryMock<Structure> registry = new RegistryMock<>(RegistryKey.STRUCTURE);
+		assertThrows(UnsupportedOperationException.class, registry::getTags);
+	}
+
+	@ParameterizedTest
+	@EnumSource(TagRegistry.class)
+	@SuppressWarnings("rawtypes")
+	void getTags_AllSupportedRegistries_ReturnsRegistryTags(TagRegistry tagRegistry)
+	{
+		RegistryMock registry = new RegistryMock(tagRegistry.getTagRegistryKey());
+		Collection<? extends Tag<?>> tags = registry.getTags();
+
+		assertEquals(tagRegistry.getTags().size(), tags.size());
+		Set<Key> expectedKeys = tagRegistry.getTags().keySet().stream()
+				.map(key -> Key.key(key.getNamespace(), key.getKey()))
+				.collect(Collectors.toSet());
+		Set<Key> actualKeys = tags.stream()
+				.map(tag -> tag.tagKey().key())
+				.collect(Collectors.toSet());
+		assertEquals(expectedKeys, actualKeys);
+		tags.forEach(tag -> assertEquals(tagRegistry.getTagRegistryKey(), tag.registryKey()));
+	}
+
+	@Test
+	void getTags_CachesResult()
+	{
+		RegistryMock<ItemType> registry = new RegistryMock<>(RegistryKey.ITEM);
+		Collection<Tag<ItemType>> tags = registry.getTags();
+		assertSame(tags, registry.getTags());
+	}
+
+	@Test
+	void getTags_EntityTypeRegistry_ResolvesTagValues()
+	{
+		RegistryMock<EntityType> registry = new RegistryMock<>(RegistryKey.ENTITY_TYPE);
+		Tag<EntityType> arrows = registry.getTags().stream()
+				.filter(tag -> tag.tagKey().key().equals(Key.key("minecraft", "arrows")))
+				.findFirst()
+				.orElseThrow();
+
+		assertTrue(arrows.resolve().contains(EntityType.ARROW));
+		assertTrue(arrows.resolve().contains(EntityType.SPECTRAL_ARROW));
 	}
 
 	static Stream<RegistryKey<? extends Keyed>> getValues()
