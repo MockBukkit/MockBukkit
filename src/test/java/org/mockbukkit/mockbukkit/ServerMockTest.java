@@ -2550,6 +2550,38 @@ class ServerMockTest
 		assertNotNull(server.getStructureManager());
 	}
 
+	@Test
+	void getContact_Default_ReturnsNull()
+	{
+		assertNull(server.getContact());
+	}
+
+	@Test
+	void getContact_StatusContactDetailsSet_ReturnsValue()
+	{
+		server.getServerConfiguration().setStatusContactDetails("contact@example.com");
+
+		assertEquals("contact@example.com", server.getContact());
+	}
+
+	@Test
+	void getContact_StatusContactDetailsEmpty_ReturnsNull()
+	{
+		server.getServerConfiguration().setStatusContactDetails("contact@example.com");
+		server.getServerConfiguration().setStatusContactDetails("");
+
+		assertNull(server.getContact());
+	}
+
+	@Test
+	void getContact_StatusContactDetailsNull_ReturnsNull()
+	{
+		server.getServerConfiguration().setStatusContactDetails("contact@example.com");
+		server.getServerConfiguration().setStatusContactDetails(null);
+
+		assertNull(server.getContact());
+	}
+
 }
 
 @ExtendWith(MockBukkitExtension.class)
