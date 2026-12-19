@@ -23,11 +23,13 @@ import org.bukkit.inventory.view.StonecutterView;
 import org.bukkit.inventory.view.builder.InventoryViewBuilder;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
 import java.util.Map;
+import java.util.function.Predicate;
 
 /**
  * Mock implementation of {@link MenuType.Typed}.
@@ -110,8 +112,13 @@ public class MenuTypeMock<V extends InventoryView, B extends InventoryViewBuilde
 	}
 
 	@Override
-	@SuppressWarnings("unchecked")
 	public @NotNull V create(@NotNull HumanEntity player, Component title)
+	{
+		return create(player, title, null);
+	}
+
+	@SuppressWarnings("unchecked")
+	@NotNull V create(@NotNull HumanEntity player, Component title, @Nullable Predicate<? super HumanEntity> validator)
 	{
 		Preconditions.checkArgument(title != null, "title cannot be null");
 
@@ -128,6 +135,7 @@ public class MenuTypeMock<V extends InventoryView, B extends InventoryViewBuilde
 		}
 
 		PlayerInventoryViewMock view = new PlayerInventoryViewMock(player, inventory);
+		view.setValidator(validator);
 		return (V) view;
 	}
 

@@ -6,7 +6,6 @@ import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.view.builder.InventoryViewBuilder;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
 
 import java.util.function.Predicate;
 
@@ -20,22 +19,25 @@ public class InventoryViewBuilderMock<V extends InventoryView> implements Invent
 
 	private final MenuTypeMock<V, ?> menuType;
 	private @Nullable Component title;
+	private @Nullable Predicate<? super HumanEntity> validator;
 
 	InventoryViewBuilderMock(@NotNull MenuTypeMock<V, ?> menuType)
 	{
-		this.menuType = menuType;
+		this(menuType, null, null);
 	}
 
-	private InventoryViewBuilderMock(@NotNull MenuTypeMock<V, ?> menuType, @Nullable Component title)
+	private InventoryViewBuilderMock(@NotNull MenuTypeMock<V, ?> menuType, @Nullable Component title,
+			@Nullable Predicate<? super HumanEntity> validator)
 	{
 		this.menuType = menuType;
 		this.title = title;
+		this.validator = validator;
 	}
 
 	@Override
 	public @NotNull InventoryViewBuilder<V> copy()
 	{
-		return new InventoryViewBuilderMock<>(menuType, title);
+		return new InventoryViewBuilderMock<>(menuType, title, validator);
 	}
 
 	@Override
@@ -48,15 +50,15 @@ public class InventoryViewBuilderMock<V extends InventoryView> implements Invent
 	@Override
 	public @NotNull InventoryViewBuilder<V> validator(@Nullable Predicate<? super HumanEntity> validator)
 	{
-		// TODO Auto-generated method stub
-		throw new UnimplementedOperationException();
+		this.validator = validator;
+		return this;
 	}
 
 	@Override
 	public @NotNull V build(@NotNull HumanEntity player)
 	{
 		Component effectiveTitle = title != null ? title : menuType.getMenuTypeData().inventoryType().defaultTitle();
-		return menuType.create(player, effectiveTitle);
+		return menuType.create(player, effectiveTitle, validator);
 	}
 
 }
