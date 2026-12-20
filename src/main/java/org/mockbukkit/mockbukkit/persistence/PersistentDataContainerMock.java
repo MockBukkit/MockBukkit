@@ -115,7 +115,25 @@ public class PersistentDataContainerMock implements PersistentDataContainer
 	public <T, Z> boolean has(@NotNull NamespacedKey key, @NotNull PersistentDataType<T, Z> type)
 	{
 		Object value = map.get(key);
-		return value != null && matchesType(value, type);
+
+		if (value == null || !type.getPrimitiveType().isInstance(value))
+		{
+			return false;
+		}
+
+		// Paper's has() checks only the immediate element type of a list, not nested contents
+		if (type instanceof ListPersistentDataType<?, ?> listType)
+		{
+			for (Object element : (List<?>) value)
+			{
+				if (!listType.elementType().getPrimitiveType().isInstance(element))
+				{
+					return false;
+				}
+			}
+		}
+
+		return true;
 	}
 
 	@Override

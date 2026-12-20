@@ -203,6 +203,16 @@ class PersistentDataTest
 	}
 
 	@Test
+	void testListNestedInnerMismatchHasMatchesPaper()
+	{
+		PersistentDataContainer container = new PersistentDataContainerMock();
+		NamespacedKey key = getRandomKey();
+		container.set(key, PersistentDataType.LIST.listTypeFrom(PersistentDataType.LIST.integers()), List.of(List.of(1, 2)));
+
+		assertTrue(container.has(key, PersistentDataType.LIST.listTypeFrom(PersistentDataType.LIST.strings())));
+	}
+
+	@Test
 	void testListSameElementTypeRoundTrip()
 	{
 		PersistentDataContainer container = new PersistentDataContainerMock();
