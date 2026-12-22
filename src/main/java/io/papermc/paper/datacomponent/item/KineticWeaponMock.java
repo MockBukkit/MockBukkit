@@ -1,7 +1,7 @@
 package io.papermc.paper.datacomponent.item;
 
 import com.google.common.base.Preconditions;
-import net.kyori.adventure.key.Key;
+import org.bukkit.Sound;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -18,8 +18,8 @@ public class KineticWeaponMock implements KineticWeapon
 	private final @Nullable Condition knockbackConditions;
 	private final @Nullable Condition damageConditions;
 
-	private final @Nullable Key sound;
-	private final @Nullable Key hitSound;
+	private final @Nullable Sound sound;
+	private final @Nullable Sound hitSound;
 
 	private final float damageMultiplier;
 	private final float forwardMovement;
@@ -83,13 +83,13 @@ public class KineticWeaponMock implements KineticWeapon
 	}
 
 	@Override
-	public @Nullable Key sound()
+	public @Nullable Sound sound()
 	{
 		return this.sound;
 	}
 
 	@Override
-	public @Nullable Key hitSound()
+	public @Nullable Sound hitSound()
 	{
 		return this.hitSound;
 	}
@@ -110,8 +110,8 @@ public class KineticWeaponMock implements KineticWeapon
 		private @Nullable Condition knockbackConditions;
 		private @Nullable Condition damageConditions;
 
-		private @Nullable Key sound = null;
-		private @Nullable Key hitSound = null;
+		private @Nullable Sound sound = null;
+		private @Nullable Sound hitSound = null;
 
 		private float damageMultiplier = 1;
 		private float forwardMovement = 0F;
@@ -168,14 +168,14 @@ public class KineticWeaponMock implements KineticWeapon
 		}
 
 		@Override
-		public Builder sound(@Nullable Key sound)
+		public Builder sound(@Nullable Sound sound)
 		{
 			this.sound = sound;
 			return this;
 		}
 
 		@Override
-		public Builder hitSound(@Nullable Key sound)
+		public Builder hitSound(@Nullable Sound sound)
 		{
 			this.hitSound = sound;
 			return this;

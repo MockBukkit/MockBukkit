@@ -3,8 +3,12 @@ package org.mockbukkit.mockbukkit.entity;
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.google.common.io.ByteArrayDataOutput;
 import com.google.common.io.ByteStreams;
+import io.papermc.paper.mods.ClientModMock;
+import io.papermc.paper.mods.ModList;
+import io.papermc.paper.mods.ModListMock;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.identity.Identity;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.util.TriState;
@@ -3423,6 +3427,42 @@ class PlayerMockTest
 			player.setAffectsSpawning(value);
 
 			assertEquals(value, player.getAffectsSpawning());
+		}
+
+	}
+
+	@Nested
+	@SuppressWarnings("UnstableApiUsage")
+	class GetModList
+	{
+
+		@Test
+		void givenDefaultValue()
+		{
+			ModList modList = player.getModList();
+
+			assertNotNull(modList);
+			assertTrue(modList.mods().isEmpty());
+			assertNull(modList.mod(Key.key("test", "mod")));
+		}
+
+		@Test
+		void givenSetValue()
+		{
+			ClientModMock mod = new ClientModMock(Key.key("test", "mod"));
+			ModList modList = new ModListMock(List.of(mod));
+
+			player.setModList(modList);
+
+			assertSame(modList, player.getModList());
+			assertSame(mod, player.getModList().mod(Key.key("test", "mod")));
+		}
+
+		@Test
+		void givenNullValue()
+		{
+			NullPointerException exception = assertThrows(NullPointerException.class, () -> player.setModList(null));
+			assertEquals("modList cannot be null", exception.getMessage());
 		}
 
 	}

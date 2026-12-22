@@ -50,6 +50,7 @@ import org.bukkit.entity.Firework;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Fox;
 import org.bukkit.entity.Frog;
+import org.bukkit.entity.Frostbite;
 import org.bukkit.entity.Ghast;
 import org.bukkit.entity.Giant;
 import org.bukkit.entity.GlowItemFrame;
@@ -60,6 +61,7 @@ import org.bukkit.entity.HappyGhast;
 import org.bukkit.entity.Hoglin;
 import org.bukkit.entity.Horse;
 import org.bukkit.entity.Husk;
+import org.bukkit.entity.IceBall;
 import org.bukkit.entity.Illusioner;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.IronGolem;
@@ -283,6 +285,7 @@ public final class EntityTypesMock
 				.register(FishHook.class, FishHookMock.class, FishHookMock::new)
 				.register(Fox.class, FoxMock.class, FoxMock::new)
 				.register(Frog.class, FrogMock.class, FrogMock::new)
+				.register(Frostbite.class, FrostbiteMock.class, FrostbiteMock::new)
 				.register(Ghast.class, GhastMock.class, GhastMock::new)
 				.register(Giant.class, GiantMock.class, GiantMock::new)
 				.register(GlowItemFrame.class, GlowItemFrameMock.class, GlowItemFrameMock::new)
@@ -294,6 +297,7 @@ public final class EntityTypesMock
 				.register(HopperMinecart.class, HopperMinecartMock.class, HopperMinecartMock::new)
 				.register(Horse.class, HorseMock.class, HorseMock::new)
 				.register(Husk.class, HuskMock.class, HuskMock::new)
+				.register(IceBall.class, IceBallMock.class, IceBallMock::new)
 				.register(Illusioner.class, IllusionerMock.class, IllusionerMock::new)
 				.register(Interaction.class, InteractionMock.class, InteractionMock::new)
 				.register(IronGolem.class, IronGolemMock.class, IronGolemMock::new)

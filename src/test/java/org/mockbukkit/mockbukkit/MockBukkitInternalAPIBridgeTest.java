@@ -9,8 +9,10 @@ import net.kyori.adventure.text.flattener.ComponentFlattener;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.EntityType;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.permissions.PermissionAttachment;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockbukkit.mockbukkit.command.CommandSourceStackMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
@@ -23,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@ExtendWith(MockBukkitExtension.class)
 class MockBukkitInternalAPIBridgeTest
 {
 
@@ -116,6 +119,76 @@ class MockBukkitInternalAPIBridgeTest
 			assertEquals(key, actual.key());
 			assertInstanceOf(NamespacedKey.class, actual.key());
 			assertEquals(type, actual.dataType());
+		}
+
+	}
+
+	@Nested
+	class HasPermission
+	{
+
+		@MockBukkitInject
+		private ServerMock server;
+
+		@MockBukkitInject
+		private PlayerMock player;
+
+		@Test
+		void givenPermissionGranted()
+		{
+			player.addAttachment(MockBukkit.createMockPlugin(), "test.permission", true);
+			Predicate<CommandSourceStack> predicate = bridge.hasPermission("test.permission");
+
+			assertTrue(predicate.test(CommandSourceStackMock.from(player)));
+		}
+
+		@Test
+		void givenPermissionDenied()
+		{
+			player.addAttachment(MockBukkit.createMockPlugin(), "test.permission", false);
+			Predicate<CommandSourceStack> predicate = bridge.hasPermission("test.permission");
+
+			assertFalse(predicate.test(CommandSourceStackMock.from(player)));
+		}
+
+		@Test
+		void givenPermissionNotSet()
+		{
+			Predicate<CommandSourceStack> predicate = bridge.hasPermission("test.permission");
+
+			assertFalse(predicate.test(CommandSourceStackMock.from(player)));
+		}
+
+		@Test
+		void givenOperatorWithDefaultPermission()
+		{
+			player.setOp(true);
+			Predicate<CommandSourceStack> predicate = bridge.hasPermission("test.permission");
+
+			assertTrue(predicate.test(CommandSourceStackMock.from(player)));
+		}
+
+		@Test
+		void usesSenderInsteadOfExecutor()
+		{
+			PlayerMock executor = server.addPlayer();
+			player.addAttachment(MockBukkit.createMockPlugin(), "test.permission", true);
+			Predicate<CommandSourceStack> predicate = bridge.hasPermission("test.permission");
+			CommandSourceStack source = CommandSourceStackMock.from(player).withExecutor(executor);
+
+			assertTrue(predicate.test(source));
+		}
+
+		@Test
+		void reflectsPermissionRemoval()
+		{
+			PermissionAttachment attachment = player.addAttachment(MockBukkit.createMockPlugin(), "test.permission", true);
+			Predicate<CommandSourceStack> predicate = bridge.hasPermission("test.permission");
+			CommandSourceStack source = CommandSourceStackMock.from(player);
+
+			assertTrue(predicate.test(source));
+			player.removeAttachment(attachment);
+			assertFalse(predicate.test(source));
 		}
 
 	}

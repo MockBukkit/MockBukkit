@@ -3,10 +3,12 @@ package org.mockbukkit.mockbukkit.block.banner;
 import com.google.gson.JsonObject;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.banner.PatternType;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NullMarked;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 import org.mockbukkit.mockbukkit.util.OldKeyedEnumMock;
 
-public class PatternTypeMock extends OldKeyedEnumMock<PatternType> implements PatternType
+@NullMarked
+public class PatternTypeMock extends OldKeyedEnumMock<PatternType> implements PatternType, RegistryElementMock<PatternType>
 {
 
 	private final NamespacedKey key;
@@ -30,14 +32,14 @@ public class PatternTypeMock extends OldKeyedEnumMock<PatternType> implements Pa
 	}
 
 	@Override
-	public @NotNull NamespacedKey getKey()
+	public NamespacedKey getKey()
 	{
 		return this.key;
 	}
 
 	@Override
 	@Deprecated(forRemoval = true, since = "1.21")
-	public @NotNull String getIdentifier()
+	public String getIdentifier()
 	{
 		return this.identifier;
 	}

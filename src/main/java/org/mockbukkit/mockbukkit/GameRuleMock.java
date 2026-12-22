@@ -6,12 +6,13 @@ import com.google.gson.JsonObject;
 import org.bukkit.GameRule;
 import org.bukkit.NamespacedKey;
 import org.jspecify.annotations.NullMarked;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
 import java.util.function.Function;
 
 @NullMarked
 @SuppressWarnings("NonExtendableApiUsage")
-public class GameRuleMock<T> extends GameRule<T>
+public class GameRuleMock<T> extends GameRule<T> implements RegistryElementMock<GameRule<T>>
 {
 
 	private final Class<T> type;

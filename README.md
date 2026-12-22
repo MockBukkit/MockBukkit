@@ -3,11 +3,11 @@
     <a href="https://github.com/MockBukkit/MockBukkit/actions/">
         <img alt="Build Status" src="https://github.com/MockBukkit/MockBukkit/actions/workflows/publish.yml/badge.svg" />
     </a>
-    <a href="https://central.sonatype.com/artifact/org.mockbukkit.mockbukkit/mockbukkit-v26.3">
-        <img alt="Maven Central" src="https://img.shields.io/maven-central/v/org.mockbukkit.mockbukkit/mockbukkit-v26.3?color=1bcc94&logo=apache-maven" />
+    <a href="https://central.sonatype.com/artifact/org.mockbukkit.mockbukkit/mockbukkit-v26.4">
+        <img alt="Maven Central" src="https://img.shields.io/maven-central/v/org.mockbukkit.mockbukkit/mockbukkit-v26.4?color=1bcc94&logo=apache-maven" />
     </a>
-    <a href="https://javadoc.io/doc/org.mockbukkit.mockbukkit/mockbukkit-v26.3">
-        <img alt="Javadocs" src="https://javadoc.io/badge2/org.mockbukkit.mockbukkit/mockbukkit-v26.3/javadoc.svg" />
+    <a href="https://javadoc.io/doc/org.mockbukkit.mockbukkit/mockbukkit-v26.4">
+        <img alt="Javadocs" src="https://javadoc.io/badge2/org.mockbukkit.mockbukkit/mockbukkit-v26.4/javadoc.svg" />
     </a>
     <a href="https://sonarcloud.io/project/issues?resolved=false&types=CODE_SMELL&id=MockBukkit_MockBukkit">
         <img alt="Code Smells" src="https://sonarcloud.io/api/project_badges/measure?project=MockBukkit_MockBukkit&metric=code_smells">
@@ -51,7 +51,7 @@ MockBukkit can easily be included in your project using either Maven or gradle.
 > [!TIP]
 > Currently, the newest version available is
 >
-> [![ALTERNATE-TEXT](https://img.shields.io/maven-central/v/org.mockbukkit.mockbukkit/mockbukkit-v26.3?color=1bcc94&logo=apache-maven)](https://central.sonatype.com/artifact/org.mockbukkit.mockbukkit/mockbukkit-v26.3)
+> [![ALTERNATE-TEXT](https://img.shields.io/maven-central/v/org.mockbukkit.mockbukkit/mockbukkit-v26.4?color=1bcc94&logo=apache-maven)](https://central.sonatype.com/artifact/org.mockbukkit.mockbukkit/mockbukkit-v26.4)
 
 > Note: The Breaking Changes intended for 3.0 were already made in 2.145.1. Due to an Error it didn't get properly
 > tagged
@@ -75,7 +75,7 @@ def mockBukkitVersion = '4.134.1'
 def paperVersion = '26.3.build.272-stable'
 
 dependencies {
-    testImplementation "org.mockbukkit.mockbukkit:mockbukkit-v26.3:${mockBukkitVersion}"
+    testImplementation "org.mockbukkit.mockbukkit:mockbukkit-v26.4:${mockBukkitVersion}"
     testImplementation "io.papermc.paper:paper-api:${paperVersion}"
 }
 ```
@@ -92,7 +92,7 @@ repositories {
 def paperVersion = '26.3.build.272-stable' // Use the Paper-Version for the chosen build.
 
 dependencies {
-    testImplementation 'com.github.MockBukkit:MockBukkit:v26.3-SNAPSHOT'
+    testImplementation 'com.github.MockBukkit:MockBukkit:v26.4-SNAPSHOT'
     testImplementation "io.papermc.paper:paper-api:${paperVersion}"
 }
 ```
@@ -161,7 +161,7 @@ Also here you can extract the manifest version this way:
 <dependencies>
   <dependency>
     <groupId>org.mockbukkit.mockbukkit</groupId>
-    <artifactId>mockbukkit-v26.3</artifactId>
+    <artifactId>mockbukkit-v26.4</artifactId>
     <version>[version]</version>
     <scope>test</scope>
   </dependency>
@@ -196,7 +196,7 @@ use [JitPack](https://jitpack.io/#MockBukkit/MockBukkit) as your maven repositor
   <dependency>
     <groupId>com.github.MockBukkit</groupId>
     <artifactId>MockBukkit</artifactId>
-    <version>v26.3-SNAPSHOT</version>
+    <version>v26.4-SNAPSHOT</version>
     <scope>test</scope>
   </dependency>
   <dependency>

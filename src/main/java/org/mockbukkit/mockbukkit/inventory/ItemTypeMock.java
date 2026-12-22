@@ -23,13 +23,14 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
 import org.mockbukkit.mockbukkit.inventory.meta.ItemMetaMock;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
 import java.math.BigDecimal;
 import java.util.Set;
 import java.util.function.Consumer;
 
 @SuppressWarnings({ "UnstableApiUsage", "unchecked" })
-public class ItemTypeMock<M extends ItemMeta> implements ItemType.Typed<M>
+public class ItemTypeMock<M extends ItemMeta> implements ItemType.Typed<M>, RegistryElementMock<ItemType>
 {
 
 	private final NamespacedKey namespacedKey;
@@ -176,7 +177,7 @@ public class ItemTypeMock<M extends ItemMeta> implements ItemType.Typed<M>
 		}
 		Preconditions.checkArgument(this.blockType != null, "The item type %s has no corresponding block type", this.getKey());
 		BlockType block = Registry.BLOCK.get(this.blockType);
-		Preconditions.checkState(block != null && block != ItemType.AIR, "The item type %s has no corresponding item type", this.getKey());
+		Preconditions.checkState(block != null && !block.isAir(), "The item type %s has no corresponding item type", this.getKey());
 		return block;
 	}
 

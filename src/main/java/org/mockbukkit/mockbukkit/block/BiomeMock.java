@@ -3,9 +3,12 @@ package org.mockbukkit.mockbukkit.block;
 import com.google.gson.JsonObject;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Biome;
+import org.jspecify.annotations.NullMarked;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 import org.mockbukkit.mockbukkit.util.OldKeyedEnumMock;
 
-public class BiomeMock extends OldKeyedEnumMock<Biome> implements Biome
+@NullMarked
+public class BiomeMock extends OldKeyedEnumMock<Biome> implements Biome, RegistryElementMock<Biome>
 {
 
 	public BiomeMock(String name, int ordinal, NamespacedKey key)

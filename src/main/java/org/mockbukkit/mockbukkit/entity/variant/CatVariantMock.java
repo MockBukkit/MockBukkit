@@ -3,9 +3,10 @@ package org.mockbukkit.mockbukkit.entity.variant;
 import com.google.gson.JsonObject;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Cat;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 import org.mockbukkit.mockbukkit.util.OldKeyedEnumMock;
 
-public class CatVariantMock extends OldKeyedEnumMock<Cat.Type> implements Cat.Type
+public class CatVariantMock extends OldKeyedEnumMock<Cat.Type> implements Cat.Type, RegistryElementMock<Cat.Type>
 {
 
 	public CatVariantMock(String name, int ordinal, NamespacedKey key)

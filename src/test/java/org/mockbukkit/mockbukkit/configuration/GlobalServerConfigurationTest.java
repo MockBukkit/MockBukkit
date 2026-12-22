@@ -7,6 +7,7 @@ import org.mockbukkit.mockbukkit.MockBukkitExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockBukkitExtension.class)
@@ -214,6 +215,35 @@ class GlobalServerConfigurationTest
 	void testLevelTypeGetKey()
 	{
 		assertEquals("minecraft:normal", ServerConfiguration.LevelType.DEFAULT.getKey());
+	}
+
+	@Test
+	void testGetStatusContactDetailsDefault()
+	{
+		assertNull(config.getStatusContactDetails());
+	}
+
+	@Test
+	void testSetStatusContactDetails()
+	{
+		config.setStatusContactDetails("contact@example.com");
+		assertEquals("contact@example.com", config.getStatusContactDetails());
+	}
+
+	@Test
+	void testSetStatusContactDetailsEmpty()
+	{
+		config.setStatusContactDetails("contact@example.com");
+		config.setStatusContactDetails("");
+		assertNull(config.getStatusContactDetails());
+	}
+
+	@Test
+	void testSetStatusContactDetailsNull()
+	{
+		config.setStatusContactDetails("contact@example.com");
+		config.setStatusContactDetails(null);
+		assertNull(config.getStatusContactDetails());
 	}
 
 	@Test

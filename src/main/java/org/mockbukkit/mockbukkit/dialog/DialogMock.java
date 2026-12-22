@@ -6,11 +6,12 @@ import io.papermc.paper.dialog.Dialog;
 import org.bukkit.NamespacedKey;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
 import java.util.Objects;
 
 @SuppressWarnings("NonExtendableApiUsage")
-public class DialogMock implements Dialog
+public class DialogMock implements Dialog, RegistryElementMock<Dialog>
 {
 
 	@NotNull

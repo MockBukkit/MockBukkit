@@ -4,9 +4,11 @@ import com.google.common.base.Preconditions;
 import com.google.gson.JsonObject;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Wolf;
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NullMarked;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
-public class WolfSoundVariantMock implements Wolf.SoundVariant
+@NullMarked
+public class WolfSoundVariantMock implements Wolf.SoundVariant, RegistryElementMock<Wolf.SoundVariant>
 {
 
 	public static WolfSoundVariantMock from(JsonObject jsonObject)
@@ -18,13 +20,13 @@ public class WolfSoundVariantMock implements Wolf.SoundVariant
 
 	private final NamespacedKey key;
 
-	public WolfSoundVariantMock(@NotNull NamespacedKey key)
+	public WolfSoundVariantMock(NamespacedKey key)
 	{
 		this.key = Preconditions.checkNotNull(key, "The key cannot be null");
 	}
 
 	@Override
-	public @NotNull NamespacedKey getKey()
+	public NamespacedKey getKey()
 	{
 		return this.key;
 	}

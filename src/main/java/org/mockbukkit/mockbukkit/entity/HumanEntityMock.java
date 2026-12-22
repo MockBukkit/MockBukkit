@@ -31,6 +31,7 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
 import org.mockbukkit.mockbukkit.inventory.EnderChestInventoryMock;
 import org.mockbukkit.mockbukkit.inventory.InventoryMock;
+import org.mockbukkit.mockbukkit.inventory.InventoryViewMock;
 import org.mockbukkit.mockbukkit.inventory.ItemStackMock;
 import org.mockbukkit.mockbukkit.inventory.PlayerInventoryMock;
 import org.mockbukkit.mockbukkit.inventory.PlayerInventoryViewMock;
@@ -761,6 +762,11 @@ public abstract class HumanEntityMock extends LivingEntityMock implements HumanE
 	public void tick()
 	{
 		super.tick();
+
+		if (this.inventoryView instanceof InventoryViewMock view && !view.isValid())
+		{
+			closeInventory(InventoryCloseEvent.Reason.CANT_USE);
+		}
 
 		// Decrease all cooldowns by 1 tick
 		this.cooldowns.entrySet().removeIf(entry ->

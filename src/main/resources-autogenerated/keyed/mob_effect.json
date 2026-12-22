@@ -170,6 +170,26 @@
 			"translationKey": "effect.minecraft.fire_resistance"
 		},
 		{
+			"category": "HARMFUL",
+			"color": {
+				"alpha": 255,
+				"blue": 238,
+				"green": 238,
+				"red": 158
+			},
+			"durationModifier": 1.0,
+			"effectCategory": "HARMFUL",
+			"id": 41,
+			"instant": false,
+			"key": "minecraft:freezing",
+			"name": "minecraft:freezing",
+			"requiredFeatures": [
+				"minecraft:vanilla"
+			],
+			"rgb": 10415854,
+			"translationKey": "effect.minecraft.freezing"
+		},
+		{
 			"category": "NEUTRAL",
 			"color": {
 				"alpha": 255,

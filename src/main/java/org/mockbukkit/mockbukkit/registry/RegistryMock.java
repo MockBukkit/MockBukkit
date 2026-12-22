@@ -8,6 +8,7 @@ import io.papermc.paper.entity.poi.PoiTypeMock;
 import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.tag.Tag;
 import io.papermc.paper.registry.tag.TagKey;
+import net.kyori.adventure.key.Key;
 import org.bukkit.Keyed;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -52,9 +53,11 @@ import org.mockbukkit.mockbukkit.inventory.meta.trim.TrimMaterialMock;
 import org.mockbukkit.mockbukkit.inventory.meta.trim.TrimPatternMock;
 import org.mockbukkit.mockbukkit.map.MapCursorTypeMock;
 import org.mockbukkit.mockbukkit.potion.PotionEffectTypeMock;
+import org.mockbukkit.mockbukkit.registry.tag.TagMock;
 import org.mockbukkit.mockbukkit.sound.JukeboxSongMock;
 import org.mockbukkit.mockbukkit.sound.MusicInstrumentMock;
 import org.mockbukkit.mockbukkit.sound.SoundMock;
+import org.mockbukkit.mockbukkit.tags.TagRegistry;
 import org.mockbukkit.mockbukkit.util.ResourceLoader;
 import org.mockbukkit.mockbukkit.world.TimelineMock;
 import org.mockbukkit.mockbukkit.world.WorldClockMock;
@@ -62,22 +65,32 @@ import org.mockbukkit.mockbukkit.world.WorldClockMock;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
 public class RegistryMock<T extends Keyed> implements Registry<T>
 {
 
-	/**
-	 * These classes have registries that are an exception to the others, as they are wrappers to minecraft internals
-	 */
+	private static final Map<RegistryKey<?>, Function<JsonObject, ? extends Keyed>> CONSTRUCTORS = createConstructors();
+	private static final Map<RegistryKey<?>, Class<? extends Enum<?>>> ENUM_REGISTRIES = Map.of(
+			RegistryKey.ENTITY_TYPE, org.bukkit.entity.EntityType.class,
+			RegistryKey.PARTICLE_TYPE, org.bukkit.Particle.class,
+			RegistryKey.POTION, org.bukkit.potion.PotionType.class
+	);
+
 	private final Map<NamespacedKey, T> keyedMap = new HashMap<>();
+	private final RegistryKey<T> registryKey;
 	private JsonArray keyedData;
 	private Function<JsonObject, T> constructor;
+	private Collection<Tag<T>> tags;
+	private boolean loaded;
 
 	public RegistryMock(RegistryKey<T> key)
 	{
+		this.registryKey = key;
 		loadKeyedToRegistry(key);
 	}
 
@@ -88,75 +101,69 @@ public class RegistryMock<T extends Keyed> implements Registry<T>
 		keyedData = ResourceLoader.loadResource(fileName).getAsJsonObject().get("values").getAsJsonArray();
 	}
 
-	private Function<JsonObject, ? extends Keyed> getConstructorFunction(RegistryKey<T> key)
+	private Function<JsonObject, T> getConstructorFunction(RegistryKey<T> key)
 	{
-		Map<RegistryKey<?>, Function<JsonObject, ? extends Keyed>> factoryMap = new HashMap<>();
-		factoryMap.put(RegistryKey.CHICKEN_SOUND_VARIANT, ChickenSoundVariantMock::from);
-		factoryMap.put(RegistryKey.DECORATED_POT_PATTERN, PotPatternTypeMock::from);
-		factoryMap.put(RegistryKey.DIALOG, DialogMock::from);
-		factoryMap.put(RegistryKey.STRUCTURE, StructureMock::from);
-		factoryMap.put(RegistryKey.STRUCTURE_TYPE, StructureTypeMock::from);
-		factoryMap.put(RegistryKey.TRIM_MATERIAL, TrimMaterialMock::from);
-		factoryMap.put(RegistryKey.TRIM_PATTERN, TrimPatternMock::from);
-		factoryMap.put(RegistryKey.INSTRUMENT, MusicInstrumentMock::from);
-		factoryMap.put(RegistryKey.GAME_EVENT, GameEventMock::from);
-		factoryMap.put(RegistryKey.ENCHANTMENT, EnchantmentMock::from);
-		factoryMap.put(RegistryKey.MOB_EFFECT, PotionEffectTypeMock::from);
-		factoryMap.put(RegistryKey.DAMAGE_TYPE, DamageTypeMock::from);
-		factoryMap.put(RegistryKey.ITEM, ItemTypeMock::from);
-		factoryMap.put(RegistryKey.BLOCK, BlockTypeMock::from);
-		factoryMap.put(RegistryKey.WOLF_VARIANT, WolfVariantMock::from);
-		factoryMap.put(RegistryKey.JUKEBOX_SONG, JukeboxSongMock::from);
-		factoryMap.put(RegistryKey.CAT_VARIANT, CatVariantMock::from);
-		factoryMap.put(RegistryKey.CAT_SOUND_VARIANT, CatSoundVariantMock::from);
-		factoryMap.put(RegistryKey.VILLAGER_PROFESSION, VillagerProfessionMock::from);
-		factoryMap.put(RegistryKey.VILLAGER_TYPE, VillagerTypeMock::from);
-		factoryMap.put(RegistryKey.FROG_VARIANT, FrogVariantMock::from);
-		factoryMap.put(RegistryKey.CHICKEN_VARIANT, ChickenVariantMock::from);
-		factoryMap.put(RegistryKey.COW_VARIANT, CowVariantMock::from);
-		factoryMap.put(RegistryKey.COW_SOUND_VARIANT, CowSoundVariantMock::from);
-		factoryMap.put(RegistryKey.PIG_VARIANT, PigVariantMock::from);
-		factoryMap.put(RegistryKey.WOLF_SOUND_VARIANT, WolfSoundVariantMock::from);
-		factoryMap.put(RegistryKey.MAP_DECORATION_TYPE, MapCursorTypeMock::from);
-		factoryMap.put(RegistryKey.MENU, MenuTypeMock::from);
-		factoryMap.put(RegistryKey.BANNER_PATTERN, PatternTypeMock::from);
-		factoryMap.put(RegistryKey.PAINTING_VARIANT, ArtMock::from);
-		factoryMap.put(RegistryKey.ATTRIBUTE, AttributeMock::from);
-		factoryMap.put(RegistryKey.BIOME, BiomeMock::from);
-		factoryMap.put(RegistryKey.SOUND_EVENT, SoundMock::from);
-		factoryMap.put(RegistryKey.FLUID, FluidMock::from);
-		factoryMap.put(RegistryKey.DATA_COMPONENT_TYPE, DataComponentTypeMock::from);
-		factoryMap.put(RegistryKey.MEMORY_MODULE_TYPE, MemoryModuleMock::from);
-		factoryMap.put(RegistryKey.GAME_RULE, GameRuleMock::from);
-		factoryMap.put(RegistryKey.PIG_SOUND_VARIANT, PigSoundVariantMock::from);
-		factoryMap.put(RegistryKey.POINT_OF_INTEREST_TYPE, PoiTypeMock::from);
-		factoryMap.put(RegistryKey.ZOMBIE_NAUTILUS_VARIANT, ZombieNautilusMock.VariantMock::from);
-		factoryMap.put(RegistryKey.SULFUR_CUBE_ARCHETYPE, SulfurCubeMock.ArchetypeMock::from);
-		factoryMap.put(RegistryKey.WORLD_CLOCK, WorldClockMock::from);
-		factoryMap.put(RegistryKey.TIMELINE, TimelineMock::from);
-		// Remove the EntityTypeMock mapping as it's an enum
-		factoryMap.remove(RegistryKey.ENTITY_TYPE);
-
-		// Add special handling for enum-based registry types
-		if (isEnumBasedRegistry(key))
+		if (ENUM_REGISTRIES.containsKey(key))
 		{
 			return jsonObject -> createEnumWrapper(jsonObject, key);
 		}
 
-		Function<JsonObject, ? extends Keyed> constructorFunction = factoryMap.get(key);
+		Function<JsonObject, ? extends Keyed> constructorFunction = CONSTRUCTORS.get(key);
 		if (constructorFunction == null)
 		{
 			throw new UnimplementedOperationException();
 		}
 
-		return constructorFunction;
+		return (Function<JsonObject, T>) constructorFunction;
 	}
 
-	private boolean isEnumBasedRegistry(RegistryKey<?> key)
+	private static Map<RegistryKey<?>, Function<JsonObject, ? extends Keyed>> createConstructors()
 	{
-		return key == RegistryKey.ENTITY_TYPE
-				|| key == RegistryKey.PARTICLE_TYPE
-				|| key == RegistryKey.POTION;
+		Map<RegistryKey<?>, Function<JsonObject, ? extends Keyed>> constructors = new HashMap<>();
+		constructors.put(RegistryKey.CHICKEN_SOUND_VARIANT, ChickenSoundVariantMock::from);
+		constructors.put(RegistryKey.DECORATED_POT_PATTERN, PotPatternTypeMock::from);
+		constructors.put(RegistryKey.DIALOG, DialogMock::from);
+		constructors.put(RegistryKey.STRUCTURE, StructureMock::from);
+		constructors.put(RegistryKey.STRUCTURE_TYPE, StructureTypeMock::from);
+		constructors.put(RegistryKey.TRIM_MATERIAL, TrimMaterialMock::from);
+		constructors.put(RegistryKey.TRIM_PATTERN, TrimPatternMock::from);
+		constructors.put(RegistryKey.INSTRUMENT, MusicInstrumentMock::from);
+		constructors.put(RegistryKey.GAME_EVENT, GameEventMock::from);
+		constructors.put(RegistryKey.ENCHANTMENT, EnchantmentMock::from);
+		constructors.put(RegistryKey.MOB_EFFECT, PotionEffectTypeMock::from);
+		constructors.put(RegistryKey.DAMAGE_TYPE, DamageTypeMock::from);
+		constructors.put(RegistryKey.ITEM, ItemTypeMock::from);
+		constructors.put(RegistryKey.BLOCK, BlockTypeMock::from);
+		constructors.put(RegistryKey.WOLF_VARIANT, WolfVariantMock::from);
+		constructors.put(RegistryKey.JUKEBOX_SONG, JukeboxSongMock::from);
+		constructors.put(RegistryKey.CAT_VARIANT, CatVariantMock::from);
+		constructors.put(RegistryKey.CAT_SOUND_VARIANT, CatSoundVariantMock::from);
+		constructors.put(RegistryKey.VILLAGER_PROFESSION, VillagerProfessionMock::from);
+		constructors.put(RegistryKey.VILLAGER_TYPE, VillagerTypeMock::from);
+		constructors.put(RegistryKey.FROG_VARIANT, FrogVariantMock::from);
+		constructors.put(RegistryKey.CHICKEN_VARIANT, ChickenVariantMock::from);
+		constructors.put(RegistryKey.COW_VARIANT, CowVariantMock::from);
+		constructors.put(RegistryKey.COW_SOUND_VARIANT, CowSoundVariantMock::from);
+		constructors.put(RegistryKey.PIG_VARIANT, PigVariantMock::from);
+		constructors.put(RegistryKey.WOLF_SOUND_VARIANT, WolfSoundVariantMock::from);
+		constructors.put(RegistryKey.MAP_DECORATION_TYPE, MapCursorTypeMock::from);
+		constructors.put(RegistryKey.MENU, MenuTypeMock::from);
+		constructors.put(RegistryKey.BANNER_PATTERN, PatternTypeMock::from);
+		constructors.put(RegistryKey.PAINTING_VARIANT, ArtMock::from);
+		constructors.put(RegistryKey.ATTRIBUTE, AttributeMock::from);
+		constructors.put(RegistryKey.BIOME, BiomeMock::from);
+		constructors.put(RegistryKey.SOUND_EVENT, SoundMock::from);
+		constructors.put(RegistryKey.FLUID, FluidMock::from);
+		constructors.put(RegistryKey.DATA_COMPONENT_TYPE, DataComponentTypeMock::from);
+		constructors.put(RegistryKey.MEMORY_MODULE_TYPE, MemoryModuleMock::from);
+		constructors.put(RegistryKey.GAME_RULE, GameRuleMock::from);
+		constructors.put(RegistryKey.PIG_SOUND_VARIANT, PigSoundVariantMock::from);
+		constructors.put(RegistryKey.POINT_OF_INTEREST_TYPE, PoiTypeMock::from);
+		constructors.put(RegistryKey.ZOMBIE_NAUTILUS_VARIANT, ZombieNautilusMock.VariantMock::from);
+		constructors.put(RegistryKey.SULFUR_CUBE_ARCHETYPE, SulfurCubeMock.ArchetypeMock::from);
+		constructors.put(RegistryKey.WORLD_CLOCK, WorldClockMock::from);
+		constructors.put(RegistryKey.TIMELINE, TimelineMock::from);
+		return Map.copyOf(constructors);
 	}
 
 	private T createEnumWrapper(JsonObject jsonObject, RegistryKey<T> key)
@@ -166,14 +173,14 @@ public class RegistryMock<T extends Keyed> implements Registry<T>
 		NamespacedKey namespacedKey = NamespacedKey.fromString(id);
 
 		// Get the enum class from the registry key's type parameter
-		Class<?> enumClass = getEnumClassForRegistryKey(key);
-		if (enumClass == null || !enumClass.isEnum())
+		Class<? extends Enum<?>> enumClass = ENUM_REGISTRIES.get(key);
+		if (enumClass == null)
 		{
 			throw new IllegalStateException("Registry key " + key + " is marked as enum but has no enum class");
 		}
 
 		// Find the enum constant by name
-		String enumName = namespacedKey.getKey().toUpperCase();
+		String enumName = namespacedKey.getKey().toUpperCase(Locale.ROOT);
 		try
 		{
 			// Convert the enum name to the corresponding enum constant
@@ -184,16 +191,6 @@ public class RegistryMock<T extends Keyed> implements Registry<T>
 		{
 			throw new IllegalStateException("Could not find enum constant " + enumName + " in " + enumClass, e);
 		}
-	}
-
-	private Class<?> getEnumClassForRegistryKey(RegistryKey<?> key)
-	{
-		Map<RegistryKey<?>, Class<?>> enumMap = new HashMap<>();
-		enumMap.put(RegistryKey.ENTITY_TYPE, org.bukkit.entity.EntityType.class);
-		enumMap.put(RegistryKey.PARTICLE_TYPE, org.bukkit.Particle.class);
-		enumMap.put(RegistryKey.POTION, org.bukkit.potion.PotionType.class);
-
-		return enumMap.get(key);
 	}
 
 	@Override
@@ -213,19 +210,64 @@ public class RegistryMock<T extends Keyed> implements Registry<T>
 	@Override
 	public boolean hasTag(TagKey<T> tagKey)
 	{
-		throw new UnimplementedOperationException();
+		Preconditions.checkNotNull(tagKey, "tagKey");
+		Preconditions.checkArgument(this.registryKey.equals(tagKey.registryKey()), "Tag key belongs to a different registry");
+
+		TagRegistry tagRegistry = getTagRegistry();
+		if (tagRegistry == null)
+		{
+			throw new UnsupportedOperationException("Registry " + this.registryKey + " does not support tags");
+		}
+		NamespacedKey key = NamespacedKey.fromString(tagKey.key().asString());
+		return key != null && tagRegistry.getTags().containsKey(key);
 	}
 
 	@Override
 	public Tag<T> getTag(TagKey<T> tagKey)
 	{
-		throw new UnimplementedOperationException();
+		Preconditions.checkNotNull(tagKey, "tagKey");
+		Preconditions.checkArgument(this.registryKey.equals(tagKey.registryKey()), "Tag key belongs to a different registry");
+
+		TagRegistry tagRegistry = getTagRegistry();
+		if (tagRegistry == null)
+		{
+			throw new UnsupportedOperationException("Registry " + this.registryKey + " does not support tags");
+		}
+
+		org.bukkit.Tag<?> sourceTag = tagRegistry.getTags().get(NamespacedKey.fromString(tagKey.key().asString()));
+		if (sourceTag == null)
+		{
+			throw new NoSuchElementException("No tag " + tagKey + " in " + this);
+		}
+		return createTag(tagKey, sourceTag);
 	}
 
 	@Override
 	public Collection<Tag<T>> getTags()
 	{
-		throw new UnimplementedOperationException();
+		TagRegistry tagRegistry = getTagRegistry();
+		if (tagRegistry == null)
+		{
+			throw new UnsupportedOperationException("Registry " + this.registryKey + " does not support tags");
+		}
+
+		if (this.tags == null)
+		{
+			this.tags = tagRegistry.getTags().entrySet().stream()
+					.map(entry -> createTag(
+							TagKey.create(this.registryKey, Key.key(entry.getKey().getNamespace(), entry.getKey().getKey())),
+							entry.getValue()))
+					.toList();
+		}
+		return this.tags;
+	}
+
+	private Tag<T> createTag(TagKey<T> tagKey, org.bukkit.Tag<?> sourceTag)
+	{
+		Collection<T> values = sourceTag.getValues().stream()
+				.map(value -> this.getOrThrow(value.getKey()))
+				.toList();
+		return new TagMock<>(tagKey, values);
 	}
 
 	@Override
@@ -251,6 +293,7 @@ public class RegistryMock<T extends Keyed> implements Registry<T>
 	@Override
 	public @NotNull Stream<NamespacedKey> keyStream()
 	{
+		loadIfEmpty();
 		return keyedMap.keySet().stream();
 	}
 
@@ -266,33 +309,41 @@ public class RegistryMock<T extends Keyed> implements Registry<T>
 	public int size()
 	{
 		loadIfEmpty();
-		return keyedData.size();
+		return keyedMap.size();
 	}
 
 	private void loadIfEmpty()
 	{
-		if (keyedMap.isEmpty())
+		if (loaded || !keyedMap.isEmpty())
 		{
-			try
-			{
-				for (JsonElement structureJSONElement : keyedData)
-				{
-					JsonObject structureJSONObject = structureJSONElement.getAsJsonObject();
-					T tObject = constructor.apply(structureJSONObject);
-
-					/*
-					 * putIfAbsent fixes the edge case scenario where the constructor initializes class loading of the keyed object.
-					 * During this initialization, the loadIfEmpty method might be triggered again, leading to potential duplicate
-					 * instances of each keyed object. By using putIfAbsent, we ensure that only one instance of each keyed object
-					 * is added to the map, preventing duplicates.
-					 */
-					keyedMap.putIfAbsent(tObject.getKey(), tObject);
-				}
-			} catch (ExceptionInInitializerError e)
-			{
-				throw new IncompatiblePaperVersionException(e);
-			}
+			return;
 		}
+		try
+		{
+			for (JsonElement structureJSONElement : keyedData)
+			{
+				JsonObject structureJSONObject = structureJSONElement.getAsJsonObject();
+				T tObject = constructor.apply(structureJSONObject);
+
+				/*
+				 * putIfAbsent fixes the edge case scenario where the constructor initializes class loading of the keyed object.
+				 * During this initialization, the loadIfEmpty method might be triggered again, leading to potential duplicate
+				 * instances of each keyed object. By using putIfAbsent, we ensure that only one instance of each keyed object
+				 * is added to the map, preventing duplicates.
+				 */
+				keyedMap.putIfAbsent(tObject.getKey(), tObject);
+			}
+			loaded = true;
+			keyedData = null;
+		} catch (ExceptionInInitializerError e)
+		{
+			throw new IncompatiblePaperVersionException(e);
+		}
+	}
+
+	private TagRegistry getTagRegistry()
+	{
+		return TagRegistry.getByRegistryKey(this.registryKey);
 	}
 
 }
