@@ -2,6 +2,7 @@ package org.mockbukkit.mockbukkit.persistence;
 
 import net.kyori.adventure.key.Key;
 import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.ListPersistentDataType;
 import org.bukkit.persistence.PersistentDataAdapterContext;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -11,6 +12,7 @@ import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -64,6 +66,27 @@ public class PersistentDataContainerMock implements PersistentDataContainer
 		return map.equals(((PersistentDataContainerMock) obj).map);
 	}
 
+	private static boolean matchesType(@NotNull Object value, @NotNull PersistentDataType<?, ?> type)
+	{
+		if (!type.getPrimitiveType().isInstance(value))
+		{
+			return false;
+		}
+
+		if (type instanceof ListPersistentDataType<?, ?> listType)
+		{
+			for (Object element : (List<?>) value)
+			{
+				if (!matchesType(element, listType.elementType()))
+				{
+					return false;
+				}
+			}
+		}
+
+		return true;
+	}
+
 	@Override
 	public <T, Z> @Nullable Z get(@NotNull NamespacedKey key, @NotNull PersistentDataType<T, Z> type)
 	{
@@ -72,6 +95,11 @@ public class PersistentDataContainerMock implements PersistentDataContainer
 		if (value == null || !type.getPrimitiveType().isInstance(value))
 		{
 			return null;
+		}
+
+		if (!matchesType(value, type))
+		{
+			throw new IllegalArgumentException("The value stored under " + key + " does not match the requested list type");
 		}
 
 		return type.fromPrimitive(type.getPrimitiveType().cast(value), context);
@@ -87,7 +115,25 @@ public class PersistentDataContainerMock implements PersistentDataContainer
 	public <T, Z> boolean has(@NotNull NamespacedKey key, @NotNull PersistentDataType<T, Z> type)
 	{
 		Object value = map.get(key);
-		return value != null && type.getPrimitiveType().isInstance(value);
+
+		if (value == null || !type.getPrimitiveType().isInstance(value))
+		{
+			return false;
+		}
+
+		// Paper's has() checks only the immediate element type of a list, not nested contents
+		if (type instanceof ListPersistentDataType<?, ?> listType)
+		{
+			for (Object element : (List<?>) value)
+			{
+				if (!listType.elementType().getPrimitiveType().isInstance(element))
+				{
+					return false;
+				}
+			}
+		}
+
+		return true;
 	}
 
 	@Override
