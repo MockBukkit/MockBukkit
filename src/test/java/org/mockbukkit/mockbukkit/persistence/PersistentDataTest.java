@@ -1,5 +1,6 @@
 package org.mockbukkit.mockbukkit.persistence;
 
+import io.papermc.paper.persistence.PersistentDataContainerView;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
@@ -220,6 +221,45 @@ class PersistentDataTest
 		container.set(key, PersistentDataType.LIST.integers(), List.of(1, 2, 3));
 
 		assertEquals(List.of(1, 2, 3), container.get(key, PersistentDataType.LIST.integers()));
+	}
+
+	@Test
+	void getPersistentDataContainer_hasListWrongElementType()
+	{
+		ItemStackMock item = new ItemStackMock(Material.DIAMOND_PICKAXE);
+		NamespacedKey key = NamespacedKey.fromString("list");
+		assertTrue(item.editPersistentDataContainer(pdc -> pdc.set(key, PersistentDataType.LIST.strings(), List.of("value"))));
+
+		PersistentDataContainerView view = item.getPersistentDataContainer();
+
+		assertTrue(view.has(key, PersistentDataType.LIST.strings()));
+		assertFalse(view.has(key, PersistentDataType.LIST.integers()));
+	}
+
+	@Test
+	void getPersistentDataContainer_hasNestedListMatchesPaper()
+	{
+		var nestedInts = PersistentDataType.LIST.listTypeFrom(PersistentDataType.LIST.integers());
+		var nestedStrings = PersistentDataType.LIST.listTypeFrom(PersistentDataType.LIST.strings());
+
+		ItemStackMock item = new ItemStackMock(Material.DIAMOND_PICKAXE);
+		NamespacedKey key = NamespacedKey.fromString("nested-list");
+		assertTrue(item.editPersistentDataContainer(pdc -> pdc.set(key, nestedInts, List.of(List.of(1, 2)))));
+
+		PersistentDataContainerView view = item.getPersistentDataContainer();
+
+		// Paper's has() checks only the immediate element type; get() validates nested contents.
+		assertTrue(view.has(key, nestedStrings));
+		assertThrows(IllegalArgumentException.class, () -> view.get(key, nestedStrings));
+	}
+
+	@Test
+	void getPersistentDataContainer_hasListWithoutItemMeta()
+	{
+		ItemStack item = new ItemStack(Material.AIR);
+		NamespacedKey key = NamespacedKey.fromString("list");
+
+		assertFalse(item.getPersistentDataContainer().has(key, PersistentDataType.LIST.integers()));
 	}
 
 }

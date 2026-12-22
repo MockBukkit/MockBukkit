@@ -490,6 +490,17 @@ public class ItemStackMock extends ItemStack
 		}
 
 		@Override
+		public <P, C> boolean has(@NotNull NamespacedKey key, @NotNull PersistentDataType<P, C> type)
+		{
+			if (itemMeta == null)
+			{
+				return false;
+			}
+
+			return itemMeta.getPersistentDataContainer().has(key, type);
+		}
+
+		@Override
 		public @NotNull Set<NamespacedKey> getKeys()
 		{
 			if (itemMeta == null)
