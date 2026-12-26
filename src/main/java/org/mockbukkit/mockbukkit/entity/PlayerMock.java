@@ -125,6 +125,7 @@ import org.mockbukkit.mockbukkit.conversations.ConversationTracker;
 import org.mockbukkit.mockbukkit.entity.data.EntityState;
 import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
 import org.mockbukkit.mockbukkit.map.MapViewMock;
+import org.mockbukkit.mockbukkit.scheduler.paper.FoliaEntityScheduler;
 import org.mockbukkit.mockbukkit.simulate.entity.PlayerSimulation;
 import org.mockbukkit.mockbukkit.sound.AudioExperience;
 import org.mockbukkit.mockbukkit.sound.SoundReceiver;
@@ -289,6 +290,14 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 	 */
 	public boolean disconnect()
 	{
+		return disconnect(PlayerQuitEvent.QuitReason.DISCONNECTED);
+	}
+
+	/**
+	 * Finishes a disconnect or kick, retiring tasks after quit listeners have run.
+	 */
+	private boolean disconnect(PlayerQuitEvent.QuitReason reason)
+	{
 		if (!online)
 		{
 			return false;
@@ -301,7 +310,7 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 		Component message = MiniMessage.miniMessage()
 				.deserialize("<name> has left the Server!", Placeholder.component("name", this.displayName()));
 
-		PlayerQuitEvent playerQuitEvent = new PlayerQuitEvent(this, message, PlayerQuitEvent.QuitReason.DISCONNECTED);
+		PlayerQuitEvent playerQuitEvent = new PlayerQuitEvent(this, message, reason);
 		Bukkit.getPluginManager().callEvent(playerQuitEvent);
 
 		this.server.getPlayerList().disconnectPlayer(this);
@@ -329,11 +338,32 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 			return false;
 		}
 
-		this.online = true;
-
 		server.addPlayer(this);
 
 		return true;
+	}
+
+	/**
+	 * Starts a fresh session when a disconnected player is added back to the player list.
+	 */
+	@ApiStatus.Internal
+	public void onAddedToServer()
+	{
+		if (!online)
+		{
+			this.online = true;
+			this.entityScheduler = new FoliaEntityScheduler(server.getScheduler(), this);
+		}
+	}
+
+	/**
+	 * Ends the session on quit or rejected login, even when no quit event is fired.
+	 */
+	@ApiStatus.Internal
+	public void onRemovedFromServer()
+	{
+		this.online = false;
+		this.entityScheduler.retire();
 	}
 
 	/**
@@ -1097,7 +1127,10 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 						cause);
 
 		Bukkit.getPluginManager().callEvent(event);
-		server.getPlayerList().disconnectPlayer(this);
+		if (!event.isCancelled())
+		{
+			disconnect(PlayerQuitEvent.QuitReason.KICKED);
+		}
 	}
 
 	@Override
