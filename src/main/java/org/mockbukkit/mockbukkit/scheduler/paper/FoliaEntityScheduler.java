@@ -5,6 +5,7 @@ import io.papermc.paper.threadedregions.scheduler.EntityScheduler;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
@@ -96,8 +97,8 @@ public final class FoliaEntityScheduler implements EntityScheduler
         PaperScheduledTask scheduledTask = new PaperScheduledTask(plugin, task);
         Runnable tick = () ->
         {
-            // A player awaiting respawn can be temporarily invalid without leaving the server.
-            boolean valid = entity.isValid();
+            // Paper keeps ticking connected players while they wait to respawn.
+            boolean valid = entity instanceof Player player ? player.isOnline() : entity.isValid();
             Runnable callback = null;
             synchronized (this)
             {

@@ -314,7 +314,6 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 		Bukkit.getPluginManager().callEvent(playerQuitEvent);
 
 		this.server.getPlayerList().disconnectPlayer(this);
-		this.entityScheduler.retire();
 
 		return true;
 	}
@@ -339,12 +338,32 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 			return false;
 		}
 
-		this.online = true;
-		this.entityScheduler = new FoliaEntityScheduler(server.getScheduler(), this);
-
 		server.addPlayer(this);
 
 		return true;
+	}
+
+	/**
+	 * Starts a fresh session when a disconnected player is added back to the player list.
+	 */
+	@ApiStatus.Internal
+	public void onAddedToServer()
+	{
+		if (!online)
+		{
+			this.online = true;
+			this.entityScheduler = new FoliaEntityScheduler(server.getScheduler(), this);
+		}
+	}
+
+	/**
+	 * Ends the session on quit or rejected login, even when no quit event is fired.
+	 */
+	@ApiStatus.Internal
+	public void onRemovedFromServer()
+	{
+		this.online = false;
+		this.entityScheduler.retire();
 	}
 
 	/**

@@ -159,6 +159,53 @@ class FoliaEntitySchedulerTest
     }
 
     @Test
+    void respawn_KeepsRepeatingTaskRunning()
+    {
+        var player = server.addPlayer();
+        AtomicInteger ran = new AtomicInteger();
+        AtomicInteger retired = new AtomicInteger();
+        player.getScheduler().runAtFixedRate(plugin, task -> ran.incrementAndGet(), retired::incrementAndGet, 1, 1);
+        bukkitScheduler.performOneTick();
+        player.setHealth(0);
+        bukkitScheduler.performOneTick();
+        assertEquals(2, ran.get());
+        player.respawn();
+        bukkitScheduler.performOneTick();
+        assertEquals(3, ran.get());
+        assertEquals(0, retired.get());
+    }
+
+    @Test
+    void kick_RemovesReAddedPlayer()
+    {
+        var player = server.addPlayer();
+        player.disconnect();
+        server.addPlayer(player);
+        assertTrue(player.isOnline());
+        AtomicInteger retired = new AtomicInteger();
+        assertTrue(player.getScheduler().execute(plugin, () -> fail(), retired::incrementAndGet, 5));
+        player.kick();
+        assertFalse(player.isOnline());
+        assertEquals(1, retired.get());
+        server.getPluginManager().assertEventFired(PlayerQuitEvent.class,
+                event -> event.getReason() == PlayerQuitEvent.QuitReason.KICKED);
+    }
+
+    @Test
+    void rejectedRejoin_RetiresSchedulerAndAllowsReconnect()
+    {
+        var player = server.addPlayer();
+        player.disconnect();
+        server.setWhitelist(true);
+        server.addPlayer(player);
+        assertFalse(player.isOnline());
+        assertFalse(player.getScheduler().execute(plugin, () -> fail(), null, 1));
+        server.setWhitelist(false);
+        assertTrue(player.reconnect());
+        assertTrue(player.isOnline());
+    }
+
+    @Test
     void execute_RunsTask()
     {
         CountDownLatch latch = new CountDownLatch(1);

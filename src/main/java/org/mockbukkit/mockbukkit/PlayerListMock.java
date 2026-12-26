@@ -97,6 +97,7 @@ public class PlayerListMock
 		long currentTime = System.currentTimeMillis();
 		this.firstPlayed.putIfAbsent(player.getUniqueId(), currentTime);
 		this.lastLogins.put(player.getUniqueId(), currentTime);
+		player.onAddedToServer();
 		this.onlinePlayers.add(player);
 		this.offlinePlayers.add(player);
 		this.hasPlayedBefore.put(player.getUniqueId(), this.hasPlayedBefore.containsKey(player.getUniqueId()));
@@ -110,11 +111,16 @@ public class PlayerListMock
 	 * @param player The player to disconnect.
 	 */
 	@ApiStatus.Internal
-	public synchronized void disconnectPlayer(@NotNull PlayerMock player)
+	public void disconnectPlayer(@NotNull PlayerMock player)
 	{
-		this.lastSeen.put(player.getUniqueId(), System.currentTimeMillis());
-		this.onlinePlayers.remove(player);
-		this.hasPlayedBefore.put(player.getUniqueId(), true);
+		synchronized (this)
+		{
+			this.lastSeen.put(player.getUniqueId(), System.currentTimeMillis());
+			this.onlinePlayers.remove(player);
+			this.hasPlayedBefore.put(player.getUniqueId(), true);
+		}
+		// Retirement callbacks can call back into the server.
+		player.onRemovedFromServer();
 	}
 
 	/**
