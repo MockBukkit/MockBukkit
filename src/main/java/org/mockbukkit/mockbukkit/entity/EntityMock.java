@@ -139,6 +139,7 @@ public abstract class EntityMock extends Entity.Spigot implements Entity, Messag
 	private int portalCooldown;
 	private final int maxFireTicks = 20;
 	private boolean removed = false;
+	protected volatile FoliaEntityScheduler entityScheduler;
 	private @Nullable EntityDamageEvent lastDamageEvent;
 	private boolean silent;
 	private boolean gravity = true;
@@ -163,6 +164,7 @@ public abstract class EntityMock extends Entity.Spigot implements Entity, Messag
 		Preconditions.checkNotNull(uuid, "UUID cannot be null");
 
 		this.server = server;
+		this.entityScheduler = new FoliaEntityScheduler(server.getScheduler(), this);
 		this.uuid = uuid;
 		this.id = ENTITY_COUNTER.incrementAndGet();
 
@@ -844,6 +846,7 @@ public abstract class EntityMock extends Entity.Spigot implements Entity, Messag
 		}
 		this.removed = true;
 		this.server.unregisterEntity(this);
+		this.entityScheduler.retire();
 	}
 
 	@Override
@@ -1526,7 +1529,7 @@ public abstract class EntityMock extends Entity.Spigot implements Entity, Messag
 	@Override
 	public @NotNull EntityScheduler getScheduler()
 	{
-		return new FoliaEntityScheduler(this.server.getScheduler(), this);
+		return entityScheduler;
 	}
 
 	@Override

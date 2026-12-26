@@ -6,11 +6,15 @@ import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 
 import org.bukkit.entity.Entity;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.mockbukkit.mockbukkit.scheduler.BukkitSchedulerMock;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.function.Consumer;
+import java.util.logging.Level;
 
 public final class FoliaEntityScheduler implements EntityScheduler
 {
@@ -21,6 +25,8 @@ public final class FoliaEntityScheduler implements EntityScheduler
 
     private final BukkitSchedulerMock scheduler;
     private final Entity entity;
+    private final Map<PaperScheduledTask, Runnable> pending = new LinkedHashMap<>();
+    private boolean retired;
 
     public FoliaEntityScheduler(@NotNull BukkitSchedulerMock scheduler, @NotNull Entity entity)
     {
@@ -39,19 +45,7 @@ public final class FoliaEntityScheduler implements EntityScheduler
         Preconditions.checkNotNull(plugin, PLUGIN_CANNOT_BE_NULL);
         Preconditions.checkNotNull(run, RUNNABLE_CANNOT_BE_NULL);
 
-        scheduler.runTaskLater(plugin, () ->
-        {
-            if (entity.isValid())
-            {
-                run.run();
-            }
-            else if (retired != null)
-            {
-                retired.run();
-            }
-        }, delayTicks);
-
-        return entity.isValid();
+        return runDelayed(plugin, task -> run.run(), retired, delayTicks) != null;
     }
 
     @Override
@@ -61,24 +55,7 @@ public final class FoliaEntityScheduler implements EntityScheduler
             @Nullable Runnable retired)
     {
 
-        Preconditions.checkNotNull(plugin, PLUGIN_CANNOT_BE_NULL);
-        Preconditions.checkNotNull(task, TASK_CANNOT_BE_NULL);
-
-        PaperScheduledTask scheduledTask = new PaperScheduledTask(plugin, task);
-
-        scheduler.runTask(plugin, () ->
-        {
-            if (entity.isValid())
-            {
-                scheduledTask.run();
-            }
-            else if (retired != null)
-            {
-                retired.run();
-            }
-        });
-
-        return scheduledTask;
+        return runDelayed(plugin, task, retired, 1);
     }
 
     @Override
@@ -89,24 +66,7 @@ public final class FoliaEntityScheduler implements EntityScheduler
             long delayTicks)
     {
 
-        Preconditions.checkNotNull(plugin, PLUGIN_CANNOT_BE_NULL);
-        Preconditions.checkNotNull(task, TASK_CANNOT_BE_NULL);
-
-        PaperScheduledTask scheduledTask = new PaperScheduledTask(plugin, task);
-
-        scheduler.runTaskLater(plugin, () ->
-        {
-            if (entity.isValid())
-            {
-                scheduledTask.run();
-            }
-            else if (retired != null)
-            {
-                retired.run();
-            }
-        }, delayTicks);
-
-        return scheduledTask;
+        return schedule(plugin, task, retired, delayTicks, null);
     }
 
     @Override
@@ -117,24 +77,86 @@ public final class FoliaEntityScheduler implements EntityScheduler
             long initialDelayTicks,
             long periodTicks)
     {
+        return schedule(plugin, task, retired, initialDelayTicks, periodTicks);
+    }
 
+    /**
+     * Registers a one-shot (null period) or repeating task until completion or retirement.
+     */
+    private synchronized @Nullable ScheduledTask schedule(Plugin plugin, Consumer<ScheduledTask> task,
+            @Nullable Runnable onRetire, long delay, @Nullable Long period)
+    {
         Preconditions.checkNotNull(plugin, PLUGIN_CANNOT_BE_NULL);
         Preconditions.checkNotNull(task, TASK_CANNOT_BE_NULL);
+        if (retired)
+        {
+            return null;
+        }
 
         PaperScheduledTask scheduledTask = new PaperScheduledTask(plugin, task);
-
-        scheduler.runTaskTimer(plugin, () ->
+        Runnable tick = () ->
         {
-            if (entity.isValid())
+            // A player awaiting respawn can be temporarily invalid without leaving the server.
+            boolean valid = entity.isValid();
+            Runnable callback = null;
+            synchronized (this)
+            {
+                if (retired)
+                {
+                    return;
+                }
+                if (!valid || period == null)
+                {
+                    callback = pending.remove(scheduledTask);
+                }
+            }
+            if (valid)
             {
                 scheduledTask.run();
             }
-            else if (retired != null)
+            else if (callback != null)
             {
-                retired.run();
+                callback.run();
             }
-        }, initialDelayTicks, periodTicks);
-
+        };
+        BukkitTask timer = period == null ? scheduler.runTaskLater(plugin, tick, delay)
+                : scheduler.runTaskTimer(plugin, tick, delay, period);
+        pending.put(scheduledTask, () ->
+        {
+            if (!timer.isCancelled())
+            {
+                timer.cancel();
+                if (onRetire != null)
+                {
+                    onRetire.run();
+                }
+            }
+        });
         return scheduledTask;
+    }
+
+    /**
+     * Stops accepting work and retires all waiting tasks once, outside the scheduler lock.
+     */
+    public void retire()
+    {
+        Map<PaperScheduledTask, Runnable> waiting;
+        synchronized (this)
+        {
+            retired = true;
+            waiting = new LinkedHashMap<>(pending);
+            pending.clear();
+        }
+        waiting.forEach((task, callback) ->
+        {
+            try
+            {
+                callback.run();
+            }
+            catch (RuntimeException exception)
+            {
+                task.getOwningPlugin().getLogger().log(Level.SEVERE, "Failed to retire entity task", exception);
+            }
+        });
     }
 }

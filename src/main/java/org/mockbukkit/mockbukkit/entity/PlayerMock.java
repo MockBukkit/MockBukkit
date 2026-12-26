@@ -125,6 +125,7 @@ import org.mockbukkit.mockbukkit.conversations.ConversationTracker;
 import org.mockbukkit.mockbukkit.entity.data.EntityState;
 import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
 import org.mockbukkit.mockbukkit.map.MapViewMock;
+import org.mockbukkit.mockbukkit.scheduler.paper.FoliaEntityScheduler;
 import org.mockbukkit.mockbukkit.simulate.entity.PlayerSimulation;
 import org.mockbukkit.mockbukkit.sound.AudioExperience;
 import org.mockbukkit.mockbukkit.sound.SoundReceiver;
@@ -289,6 +290,14 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 	 */
 	public boolean disconnect()
 	{
+		return disconnect(PlayerQuitEvent.QuitReason.DISCONNECTED);
+	}
+
+	/**
+	 * Finishes a disconnect or kick, retiring tasks after quit listeners have run.
+	 */
+	private boolean disconnect(PlayerQuitEvent.QuitReason reason)
+	{
 		if (!online)
 		{
 			return false;
@@ -301,10 +310,11 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 		Component message = MiniMessage.miniMessage()
 				.deserialize("<name> has left the Server!", Placeholder.component("name", this.displayName()));
 
-		PlayerQuitEvent playerQuitEvent = new PlayerQuitEvent(this, message, PlayerQuitEvent.QuitReason.DISCONNECTED);
+		PlayerQuitEvent playerQuitEvent = new PlayerQuitEvent(this, message, reason);
 		Bukkit.getPluginManager().callEvent(playerQuitEvent);
 
 		this.server.getPlayerList().disconnectPlayer(this);
+		this.entityScheduler.retire();
 
 		return true;
 	}
@@ -330,6 +340,7 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 		}
 
 		this.online = true;
+		this.entityScheduler = new FoliaEntityScheduler(server.getScheduler(), this);
 
 		server.addPlayer(this);
 
@@ -1097,7 +1108,10 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 						cause);
 
 		Bukkit.getPluginManager().callEvent(event);
-		server.getPlayerList().disconnectPlayer(this);
+		if (!event.isCancelled())
+		{
+			disconnect(PlayerQuitEvent.QuitReason.KICKED);
+		}
 	}
 
 	@Override
