@@ -1,3 +1,4 @@
 name: MockBukkitTestPaperPlugin
 main: org.mockbukkit.mockbukkit.plugin.PluginManagerMockTest$PaperTestPlugin
 version: 0.1.0
+bootstrapper: org.mockbukkit.mockbukkit.plugin.PluginManagerMockTest$PaperTestBootstrap

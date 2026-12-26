@@ -1,5 +1,7 @@
 package org.mockbukkit.mockbukkit.plugin;
 
+import io.papermc.paper.plugin.bootstrap.BootstrapContext;
+import io.papermc.paper.plugin.bootstrap.PluginBootstrap;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -16,6 +18,7 @@ import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.plugin.java.JavaPluginUtils;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,8 +32,12 @@ import org.mockbukkit.mockbukkit.exception.EventHandlerException;
 import org.mockbukkit.mockbukkit.exception.PluginLoadException;
 
 import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.List;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -428,16 +435,75 @@ class PluginManagerMockTest
 	}
 
 	@Test
-	void loadPlugin_WithPaperPluginYml_PluginLoaded()
+	void loadPlugin_WithPaperPluginYml_BootstrapsBeforeConstructionAndOnLoad() throws Exception
 	{
-		Plugin loadedPlugin = pluginManager.loadPlugin(PaperTestPlugin.class);
+		PaperTestBootstrap.steps.clear();
+		PaperTestPlugin loadedPlugin = MockBukkit.load(PaperTestPlugin.class);
 		assertInstanceOf(PaperTestPlugin.class, loadedPlugin);
 		assertEquals("MockBukkitTestPaperPlugin", loadedPlugin.getName());
 		assertEquals("0.1.0", loadedPlugin.getDescription().getVersion());
+		assertEquals(List.of("bootstrap", "construct", "load"), PaperTestBootstrap.steps);
+		assertEquals(loadedPlugin.getDataFolder().toPath(), PaperTestBootstrap.dataDirectory);
+		Path expectedSource = Path.of(PaperTestPlugin.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+		assertEquals(expectedSource, PaperTestBootstrap.pluginSource);
+		assertTrue(Files.isRegularFile(PaperTestBootstrap.pluginSource.resolve(PaperTestPlugin.class.getName().replace('.', '/') + ".class")));
+	}
+
+	@Test
+	void loadPlugin_WhenBootstrapFails_DoesNotConstructOrRegisterPlugin()
+	{
+		PaperTestBootstrap.steps.clear();
+		PaperTestBootstrap.fail = true;
+		try
+		{
+			PluginLoadException exception = assertThrows(PluginLoadException.class, () -> MockBukkit.load(PaperTestPlugin.class));
+			assertInstanceOf(IllegalStateException.class, exception.getCause());
+			assertEquals(List.of("bootstrap"), PaperTestBootstrap.steps);
+			assertNull(pluginManager.getPlugin("MockBukkitTestPaperPlugin"));
+		}
+		finally
+		{
+			PaperTestBootstrap.fail = false;
+		}
+	}
+
+	static class PaperTestBootstrap implements PluginBootstrap
+	{
+		private static final List<String> steps = new ArrayList<>();
+		private static Path dataDirectory;
+		private static Path pluginSource;
+		private static boolean fail;
+
+		private PaperTestBootstrap()
+		{
+		}
+
+		@Override
+		public void bootstrap(@NotNull BootstrapContext context)
+		{
+			assertEquals("MockBukkitTestPaperPlugin", context.getConfiguration().getName());
+			dataDirectory = context.getDataDirectory();
+			pluginSource = context.getPluginSource();
+			steps.add("bootstrap");
+			if (fail)
+			{
+				throw new IllegalStateException("Test bootstrap failure");
+			}
+		}
 	}
 
 	public static class PaperTestPlugin extends JavaPlugin
 	{
+		public PaperTestPlugin()
+		{
+			PaperTestBootstrap.steps.add("construct");
+		}
+
+		@Override
+		public void onLoad()
+		{
+			PaperTestBootstrap.steps.add("load");
+		}
 	}
 
 }
