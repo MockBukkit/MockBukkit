@@ -20,6 +20,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URISyntaxException;
 import java.net.URL;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -283,14 +284,14 @@ class MockBukkitTest
 	}
 
 	@Test
-	void load_WithConfig_File()
+	void load_WithConfig_File() throws URISyntaxException
 	{
 		URL resource = this.getClass().getClassLoader().getResource("loadWithConfig/config_test.yml");
 		if (resource == null)
 		{
 			fail();
 		}
-		File file = new File(resource.getFile());
+		File file = new File(resource.toURI());
 		MockBukkit.mock();
 		TestPlugin plugin = MockBukkit.loadWithConfig(TestPlugin.class, file);
 		assertNotNull(plugin);
@@ -301,14 +302,14 @@ class MockBukkitTest
 	}
 
 	@Test
-	void load_WithConfig_InputStream()
+	void load_WithConfig_InputStream() throws URISyntaxException
 	{
 		URL resource = this.getClass().getClassLoader().getResource("loadWithConfig/config_test.yml");
 		if (resource == null)
 		{
 			fail();
 		}
-		File file = new File(resource.getFile());
+		File file = new File(resource.toURI());
 		try (InputStream inputStream = new FileInputStream(file))
 		{
 			MockBukkit.mock();
