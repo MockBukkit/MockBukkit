@@ -43,9 +43,25 @@ class WorkbenchInventoryMockTest
 	}
 
 	@Test
+	void testGetItem_ResultSlot()
+	{
+		ItemStack item = new ItemStackMock(Material.OAK_BOAT);
+		workbench.setResult(item);
+		assertEquals(item, workbench.getItem(0));
+	}
+
+	@Test
+	void testSetItem_ResultSlot()
+	{
+		ItemStack item = new ItemStackMock(Material.OAK_BOAT);
+		workbench.setItem(0, item);
+		assertEquals(item, workbench.getResult());
+	}
+
+	@Test
 	void testGetMatrixDefault()
 	{
-		assertNotNull(workbench.getMatrix());
+		assertEquals(9, workbench.getMatrix().length);
 	}
 
 	@Nested
@@ -55,7 +71,7 @@ class WorkbenchInventoryMockTest
 		@Test
 		void testSetMatrix()
 		{
-			ItemStack[] matrix = new ItemStackMock[10];
+			ItemStack[] matrix = new ItemStackMock[9];
 			matrix[4] = new ItemStackMock(Material.OAK_BOAT);
 
 			workbench.setMatrix(matrix);
@@ -74,7 +90,7 @@ class WorkbenchInventoryMockTest
 		@Test
 		void givenMatrixOverMaxSize()
 		{
-			assertThrows(IllegalArgumentException.class, () -> workbench.setMatrix(new ItemStack[12]));
+			assertThrows(IllegalArgumentException.class, () -> workbench.setMatrix(new ItemStack[10]));
 		}
 
 		@Test
@@ -86,12 +102,12 @@ class WorkbenchInventoryMockTest
 		@Test
 		void testSetMatrix_SetsItems()
 		{
-			ItemStack[] matrix = new ItemStack[10];
+			ItemStack[] matrix = new ItemStack[9];
 			matrix[4] = new ItemStackMock(Material.OAK_BOAT);
 
 			workbench.setMatrix(matrix);
 
-			assertArrayEquals(matrix, workbench.getContents());
+			assertEquals(matrix[4], workbench.getItem(5));
 		}
 
 	}
@@ -99,7 +115,7 @@ class WorkbenchInventoryMockTest
 	@Test
 	void getRecipe()
 	{
-		ItemStack[] matrix = new ItemStack[10];
+		ItemStack[] matrix = new ItemStack[9];
 		matrix[5] = new ItemStackMock(Material.OAK_PLANKS);
 		workbench.setMatrix(matrix);
 
