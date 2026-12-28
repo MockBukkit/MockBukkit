@@ -224,6 +224,20 @@ mavenPublishing {
 			developerConnection.set("scm:git:ssh://github.com:MockBukkit/MockBukkit.git")
 			url.set("https://github.com/MockBukkit/MockBukkit/tree/v${property("paper.api.version")}")
 		}
+		// Lets Maven projects import the Paper API version MockBukkit is built for
+		withXml {
+			val dependencies = asNode().appendNode("dependencyManagement").appendNode("dependencies")
+			mapOf(
+				"io.papermc.paper:paper-api" to property("paper.api.full-version").toString(),
+				"${project.group}:mockbukkit-v${property("paper.api.version")}" to project.version.toString()
+			).forEach { (module, version) ->
+				val dependency = dependencies.appendNode("dependency")
+				dependency.appendNode("groupId", module.substringBefore(':'))
+				dependency.appendNode("artifactId", module.substringAfter(':'))
+				dependency.appendNode("version", version)
+				dependency.appendNode("scope", "test")
+			}
+		}
 	}
 	publishToMavenCentral(true)
 	// No key available to sign with for maven local
