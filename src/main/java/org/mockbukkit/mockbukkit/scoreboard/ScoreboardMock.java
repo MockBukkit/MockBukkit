@@ -170,8 +170,7 @@ public class ScoreboardMock implements Scoreboard
 	{
 		for (Objective o : objectives.values())
 		{
-			// Since Scores are always non-null, we don't need a null-check here.
-			o.getScore(entry).setScore(0);
+			o.getScore(entry).resetScore();
 		}
 	}
 
