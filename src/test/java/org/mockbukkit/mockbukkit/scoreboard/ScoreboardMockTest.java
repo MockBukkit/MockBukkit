@@ -104,6 +104,46 @@ class ScoreboardMockTest
 		objective.setDisplaySlot(DisplaySlot.SIDEBAR);
 		scoreboard.clearSlot(DisplaySlot.SIDEBAR);
 		assertTrue(objective.isRegistered());
+		assertNull(objective.getDisplaySlot());
+	}
+
+	@Test
+	void setDisplaySlot_MoveObjective_ClearsPreviousSlot()
+	{
+		Objective objective = scoreboard.registerNewObjective("points", "dummy");
+		objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+		objective.setDisplaySlot(DisplaySlot.PLAYER_LIST);
+
+		assertNull(scoreboard.getObjective(DisplaySlot.SIDEBAR));
+		assertSame(objective, scoreboard.getObjective(DisplaySlot.PLAYER_LIST));
+		assertEquals(DisplaySlot.PLAYER_LIST, objective.getDisplaySlot());
+	}
+
+	@Test
+	void setDisplaySlot_Null_HidesObjective()
+	{
+		Objective objective = scoreboard.registerNewObjective("points", "dummy");
+		objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+		objective.setDisplaySlot(null);
+
+		assertNull(scoreboard.getObjective(DisplaySlot.SIDEBAR));
+		assertNull(objective.getDisplaySlot());
+		assertSame(objective, scoreboard.getObjective("points"));
+	}
+
+	@Test
+	void setDisplaySlot_ReplaceObjective_UnregisteringOldObjectiveKeepsReplacement()
+	{
+		Objective first = scoreboard.registerNewObjective("first", "dummy");
+		Objective second = scoreboard.registerNewObjective("second", "dummy");
+		first.setDisplaySlot(DisplaySlot.SIDEBAR);
+		second.setDisplaySlot(DisplaySlot.SIDEBAR);
+
+		assertNull(first.getDisplaySlot());
+		first.unregister();
+		assertSame(second, scoreboard.getObjective(DisplaySlot.SIDEBAR));
+		second.unregister();
+		assertNull(scoreboard.getObjective(DisplaySlot.SIDEBAR));
 	}
 
 	@Test

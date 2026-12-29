@@ -29,7 +29,6 @@ public class ObjectiveMock implements Objective
 	private final @NotNull Criteria criteria;
 	private final Map<String, ScoreMock> scores = new HashMap<>();
 	private @NotNull Component displayName;
-	private @Nullable DisplaySlot displaySlot;
 	private RenderType renderType;
 
 	/**
@@ -151,15 +150,21 @@ public class ObjectiveMock implements Objective
 	public void setDisplaySlot(@Nullable DisplaySlot slot) throws IllegalStateException
 	{
 		validate();
-		displaySlot = slot;
 		scoreboard.setDisplaySlot(this, slot);
 	}
 
 	@Override
-	public DisplaySlot getDisplaySlot() throws IllegalStateException
+	public @Nullable DisplaySlot getDisplaySlot() throws IllegalStateException
 	{
 		validate();
-		return displaySlot;
+		for (DisplaySlot slot : DisplaySlot.values())
+		{
+			if (scoreboard.getObjective(slot) == this)
+			{
+				return slot;
+			}
+		}
+		return null;
 	}
 
 	@Override

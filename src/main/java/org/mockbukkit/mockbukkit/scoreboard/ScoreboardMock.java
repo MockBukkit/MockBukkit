@@ -280,11 +280,15 @@ public class ScoreboardMock implements Scoreboard
 	 * Sets the objective to a specific slot.
 	 *
 	 * @param objective The objective to set to the slot.
-	 * @param slot      The slot to set the objective to.
+	 * @param slot      The slot to set the objective to, or null to hide it.
 	 */
-	protected void setDisplaySlot(@NotNull ObjectiveMock objective, DisplaySlot slot)
+	protected void setDisplaySlot(@NotNull ObjectiveMock objective, @Nullable DisplaySlot slot)
 	{
-		objectivesByDisplaySlot.put(slot, objective);
+		objectivesByDisplaySlot.values().remove(objective);
+		if (slot != null)
+		{
+			objectivesByDisplaySlot.put(slot, objective);
+		}
 	}
 
 	/**
@@ -294,11 +298,7 @@ public class ScoreboardMock implements Scoreboard
 	 */
 	protected void unregister(@NotNull ObjectiveMock objectiveMock)
 	{
-		if (objectiveMock.getDisplaySlot() != null)
-		{
-			objectivesByDisplaySlot.remove(objectiveMock.getDisplaySlot());
-		}
-
+		objectivesByDisplaySlot.values().remove(objectiveMock);
 		objectives.remove(objectiveMock.getName());
 	}
 
