@@ -19,6 +19,7 @@ import static net.kyori.adventure.text.Component.empty;
 import static net.kyori.adventure.text.Component.text;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -181,11 +182,21 @@ class ScoreboardMockTest
 		for (Score score : this.scoreboard.getScoresFor(entity))
 		{
 			assertEquals(0, score.getScore());
+			assertFalse(score.isScoreSet());
 		}
 		for (Score score : this.scoreboard.getScoresFor(entity2))
 		{
 			assertNotEquals(0, score.getScore());
+			assertTrue(score.isScoreSet());
 		}
+	}
+
+	@Test
+	void resetScores_UnsetEntry_LeavesScoreUnset()
+	{
+		Objective objective = scoreboard.registerNewObjective("points", "dummy");
+		scoreboard.resetScores("new entry");
+		assertFalse(objective.getScore("new entry").isScoreSet());
 	}
 
 	@Test
