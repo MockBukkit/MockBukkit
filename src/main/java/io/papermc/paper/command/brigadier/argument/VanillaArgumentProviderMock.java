@@ -32,11 +32,17 @@ import org.bukkit.block.structure.StructureRotation;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scoreboard.Criteria;
 import org.bukkit.scoreboard.DisplaySlot;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+import org.mockbukkit.mockbukkit.command.brigadier.argument.PatternArgumentTypeMock;
 import org.mockbukkit.mockbukkit.command.brigadier.argument.PlayerArgumentTypeMock;
 import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
 
 import java.util.UUID;
+import java.util.regex.Pattern;
 
+@NullMarked
+@SuppressWarnings("UnstableApiUsage")
 public class VanillaArgumentProviderMock implements VanillaArgumentProvider
 {
 
@@ -260,6 +266,12 @@ public class VanillaArgumentProviderMock implements VanillaArgumentProvider
 	public ArgumentType<NamespacedKey> namespacedKey()
 	{
 		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	public ArgumentType<String> pattern(Pattern pattern, @Nullable Component errorMessage)
+	{
+		return new PatternArgumentTypeMock(pattern, errorMessage);
 	}
 
 }
