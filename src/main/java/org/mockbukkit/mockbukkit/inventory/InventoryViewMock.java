@@ -13,6 +13,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
 
+import java.util.function.Predicate;
+
 /**
  * Mock implementation of an {@link InventoryView}.
  */
@@ -25,6 +27,7 @@ public abstract class InventoryViewMock implements InventoryView
 	private InventoryType type;
 	private String name;
 	private final String originalTitle;
+	private @Nullable Predicate<? super HumanEntity> validator;
 
 	/**
 	 * Constructs a new {@link InventoryViewMock} with the provided parameters.
@@ -72,6 +75,26 @@ public abstract class InventoryViewMock implements InventoryView
 	public void setPlayer(HumanEntity player)
 	{
 		this.player = player;
+	}
+
+	/**
+	 * Sets the validator for this view.
+	 *
+	 * @param validator The validator, or null to remove it.
+	 */
+	public void setValidator(@Nullable Predicate<? super HumanEntity> validator)
+	{
+		this.validator = validator;
+	}
+
+	/**
+	 * Tests the validator against this view's player.
+	 *
+	 * @return Whether the view has no validator or the validator passed.
+	 */
+	public boolean isValid()
+	{
+		return this.validator == null || (this.player != null && this.validator.test(this.player));
 	}
 
 	/**

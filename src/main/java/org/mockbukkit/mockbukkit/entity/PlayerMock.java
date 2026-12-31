@@ -14,6 +14,8 @@ import io.papermc.paper.entity.PlayerPostEffectsMock;
 import io.papermc.paper.entity.TeleportFlag;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import io.papermc.paper.math.Position;
+import io.papermc.paper.mods.ModList;
+import io.papermc.paper.mods.ModListMock;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.bossbar.BossBarImplementation;
 import net.kyori.adventure.chat.SignedMessage;
@@ -209,6 +211,8 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 	private @Nullable Location respawnLocation;
 	private @Nullable InetSocketAddress address;
 	private @Nullable InetSocketAddress haProxyAddress;
+	@SuppressWarnings("UnstableApiUsage")
+	private @NotNull ModList modList = new ModListMock();
 
 	private final PlayerSpigotMock playerSpigotMock = new PlayerSpigotMock();
 	private final List<AudioExperience> heardSounds = new LinkedList<>();
@@ -2855,6 +2859,24 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 	{
 		// TODO Auto-generated method stub
 		throw new UnimplementedOperationException();
+	}
+
+	@Override
+	@SuppressWarnings("UnstableApiUsage")
+	public @NotNull ModList getModList()
+	{
+		return this.modList;
+	}
+
+	/**
+	 * Sets the list of mods sent by this player's client.
+	 *
+	 * @param modList The list of mods.
+	 */
+	@SuppressWarnings("UnstableApiUsage")
+	public void setModList(@NotNull ModList modList)
+	{
+		this.modList = Preconditions.checkNotNull(modList, "modList cannot be null");
 	}
 
 	@Override

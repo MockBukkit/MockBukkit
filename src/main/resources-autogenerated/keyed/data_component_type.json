@@ -206,6 +206,11 @@
 			"valued": false
 		},
 		{
+			"key": "minecraft:dispense_behavior",
+			"persistent": true,
+			"valued": false
+		},
+		{
 			"key": "minecraft:dye",
 			"persistent": true,
 			"valued": true

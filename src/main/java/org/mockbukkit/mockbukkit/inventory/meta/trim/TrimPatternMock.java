@@ -8,8 +8,9 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.meta.trim.TrimPattern;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
-public class TrimPatternMock implements TrimPattern
+public class TrimPatternMock implements TrimPattern, RegistryElementMock<TrimPattern>
 {
 
 	private final NamespacedKey key;

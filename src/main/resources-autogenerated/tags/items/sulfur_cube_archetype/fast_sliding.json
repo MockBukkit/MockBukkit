@@ -1,8 +1,10 @@
 {
 	"replace": false,
 	"values": [
-		"minecraft:blue_ice",
+		"minecraft:chiseled_packed_ice",
 		"minecraft:packed_ice",
-		"minecraft:snow_block"
+		"minecraft:packed_ice_bricks",
+		"minecraft:snow_block",
+		"minecraft:snow_bricks"
 	]
 }

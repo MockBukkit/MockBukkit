@@ -14,6 +14,7 @@ import org.bukkit.potion.PotionEffectTypeCategory;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -24,7 +25,7 @@ import java.util.Map;
  *
  * @author TheBusyBiscuit
  */
-public class PotionEffectTypeMock extends PotionEffectType
+public class PotionEffectTypeMock extends PotionEffectType implements RegistryElementMock<PotionEffectType>
 {
 
 	private final int id;

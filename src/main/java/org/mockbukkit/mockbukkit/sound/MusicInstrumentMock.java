@@ -9,8 +9,9 @@ import org.bukkit.Registry;
 import org.bukkit.Sound;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
-public class MusicInstrumentMock extends MusicInstrument
+public class MusicInstrumentMock extends MusicInstrument implements RegistryElementMock<MusicInstrument>
 {
 
 	private final NamespacedKey key;

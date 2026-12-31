@@ -8,8 +8,9 @@ import org.bukkit.Sound;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
-public class JukeboxSongMock implements JukeboxSong
+public class JukeboxSongMock implements JukeboxSong, RegistryElementMock<JukeboxSong>
 {
 
 	private final NamespacedKey key;

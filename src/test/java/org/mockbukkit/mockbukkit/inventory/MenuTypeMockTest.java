@@ -4,6 +4,9 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.entity.HumanEntity;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.MenuType;
@@ -19,13 +22,24 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockbukkit.mockbukkit.MockBukkitExtension;
 import org.mockbukkit.mockbukkit.MockBukkitInject;
 import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
+import org.mockbukkit.mockbukkit.simulate.entity.PlayerSimulation;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockbukkit.mockbukkit.matcher.plugin.PluginManagerFiredEventClassMatcher.hasNotFiredEventInstance;
+import static org.mockbukkit.mockbukkit.matcher.plugin.PluginManagerFiredEventFilterMatcher.hasFiredFilteredEvent;
 
 @ExtendWith(MockBukkitExtension.class)
 class MenuTypeMockTest
@@ -241,6 +255,37 @@ class MenuTypeMockTest
 			assertEquals("Original Title", view.getTitle());
 		}
 
+		@Test
+		void validatorReturnsSelf()
+		{
+			InventoryViewBuilder<InventoryView> builder = MenuType.GENERIC_9X3.builder();
+			assertSame(builder, builder.validator(_ -> true));
+		}
+
+		@Test
+		void copyPreservesValidator()
+		{
+			HumanEntity player = server.addPlayer();
+			InventoryViewBuilder<InventoryView> copy = MenuType.GENERIC_9X3.builder()
+					.validator(_ -> false)
+					.copy();
+
+			InventoryView view = copy.build(player);
+			assertFalse(((InventoryViewMock) view).isValid());
+		}
+
+		@Test
+		void validatorNullRemovesValidator()
+		{
+			HumanEntity player = server.addPlayer();
+			InventoryView view = MenuType.GENERIC_9X3.builder()
+					.validator(_ -> false)
+					.validator(null)
+					.build(player);
+
+			assertTrue(((InventoryViewMock) view).isValid());
+		}
+
 	}
 
 	@Nested
@@ -298,6 +343,51 @@ class MenuTypeMockTest
 			assertEquals(9, view.getTopInventory().getSize());
 		}
 
+		@Test
+		void validatorReturnsSelf()
+		{
+			InventoryViewBuilder<InventoryView> builder = MenuType.GENERIC_9X1.builder();
+			assertSame(builder, builder.validator(_ -> true));
+		}
+
+		@Test
+		void copyPreservesValidator()
+		{
+			HumanEntity player = server.addPlayer();
+			InventoryViewBuilder<InventoryView> copy = MenuType.GENERIC_9X1.builder()
+					.validator(_ -> false)
+					.copy();
+
+			InventoryView view = copy.build(player);
+			assertFalse(((InventoryViewMock) view).isValid());
+		}
+
+		@Test
+		void validatorNullRemovesValidator()
+		{
+			HumanEntity player = server.addPlayer();
+			InventoryView view = MenuType.GENERIC_9X1.builder()
+					.validator(_ -> false)
+					.validator(null)
+					.build(player);
+
+			assertTrue(((InventoryViewMock) view).isValid());
+		}
+
+		@Test
+		void copyDoesNotShareSubsequentValidatorChanges()
+		{
+			PlayerMock player = server.addPlayer();
+			InventoryViewBuilder<InventoryView> original = MenuType.GENERIC_9X1.builder()
+					.validator(entity -> entity == player);
+			InventoryViewBuilder<InventoryView> copy = original.copy();
+
+			original.validator(_ -> false);
+
+			assertFalse(((InventoryViewMock) original.build(player)).isValid());
+			assertTrue(((InventoryViewMock) copy.build(player)).isValid());
+		}
+
 	}
 
 	@Nested
@@ -340,6 +430,196 @@ class MenuTypeMockTest
 		{
 			MerchantInventoryViewBuilder<MerchantView> builder = MenuType.MERCHANT.builder();
 			assertThrows(UnimplementedOperationException.class, () -> builder.checkReachable(true));
+		}
+
+		@Test
+		void validatorReturnsSelf()
+		{
+			MerchantInventoryViewBuilder<MerchantView> builder = MenuType.MERCHANT.builder();
+			assertSame(builder, builder.validator(_ -> true));
+		}
+
+		@Test
+		@SuppressWarnings("unchecked")
+		void copyPreservesValidator()
+		{
+			MerchantInventoryViewBuilderMock<MerchantView> original =
+					(MerchantInventoryViewBuilderMock<MerchantView>) MenuType.MERCHANT.builder()
+							.validator(_ -> false);
+
+			MerchantInventoryViewBuilderMock<MerchantView> copy =
+					(MerchantInventoryViewBuilderMock<MerchantView>) original.copy();
+
+			assertSame(original.getValidator(), copy.getValidator());
+		}
+
+		@Test
+		@SuppressWarnings("unchecked")
+		void validatorNullRemovesValidator()
+		{
+			MerchantInventoryViewBuilderMock<MerchantView> builder =
+					(MerchantInventoryViewBuilderMock<MerchantView>) MenuType.MERCHANT.builder()
+							.validator(_ -> false)
+							.validator(null);
+
+			assertNull(builder.getValidator());
+		}
+
+	}
+
+	@Nested
+	class Validator
+	{
+
+		@Test
+		void validValidatorAllowsClick()
+		{
+			PlayerMock player = server.addPlayer();
+			InventoryView view = MenuType.GENERIC_9X1.builder()
+					.validator(_ -> true)
+					.build(player);
+			player.openInventory(view);
+
+			new PlayerSimulation(player).simulateInventoryClick(0);
+
+			assertSame(view, player.getOpenInventory());
+			assertThat(server.getPluginManager(), hasFiredFilteredEvent(InventoryClickEvent.class,
+					event -> event.getWhoClicked() == player && event.getRawSlot() == 0));
+		}
+
+		@Test
+		void invalidValidatorClosesOnClick()
+		{
+			PlayerMock player = server.addPlayer();
+			InventoryView view = MenuType.GENERIC_9X1.builder()
+					.validator(_ -> false)
+					.build(player);
+			player.openInventory(view);
+
+			new PlayerSimulation(player).simulateInventoryClick(0);
+
+			assertEquals(InventoryType.CRAFTING, player.getOpenInventory().getType());
+			assertThat(server.getPluginManager(), hasFiredFilteredEvent(InventoryCloseEvent.class,
+					event -> event.getPlayer() == player && event.getReason() == InventoryCloseEvent.Reason.CANT_USE));
+			assertThat(server.getPluginManager(), hasNotFiredEventInstance(InventoryClickEvent.class));
+		}
+
+		@Test
+		void invalidValidatorClosesOnTick()
+		{
+			PlayerMock player = server.addPlayer();
+			InventoryView view = MenuType.GENERIC_9X1.builder()
+					.validator(_ -> false)
+					.build(player);
+			player.openInventory(view);
+
+			assertSame(view, player.getOpenInventory());
+			player.tick();
+
+			assertEquals(InventoryType.CRAFTING, player.getOpenInventory().getType());
+			assertThat(server.getPluginManager(), hasFiredFilteredEvent(InventoryCloseEvent.class,
+					event -> event.getPlayer() == player && event.getReason() == InventoryCloseEvent.Reason.CANT_USE));
+		}
+
+		@Test
+		void validValidatorStaysOpenOnTick()
+		{
+			PlayerMock player = server.addPlayer();
+			InventoryView view = MenuType.GENERIC_9X1.builder()
+					.validator(_ -> true)
+					.build(player);
+			player.openInventory(view);
+
+			player.tick();
+
+			assertSame(view, player.getOpenInventory());
+			assertThat(server.getPluginManager(), hasNotFiredEventInstance(InventoryCloseEvent.class));
+		}
+
+		@Test
+		void validatorReceivesBuiltPlayer()
+		{
+			PlayerMock player = server.addPlayer();
+			AtomicReference<HumanEntity> validatedPlayer = new AtomicReference<>();
+			InventoryView view = MenuType.GENERIC_9X1.builder()
+					.validator(entity ->
+					{
+						validatedPlayer.set(entity);
+						return entity == player;
+					})
+					.build(player);
+
+			assertTrue(((InventoryViewMock) view).isValid());
+			assertSame(player, validatedPlayer.get());
+		}
+
+		@Test
+		void validatorReevaluatedOnEachTick()
+		{
+			PlayerMock player = server.addPlayer();
+			AtomicBoolean allowed = new AtomicBoolean(true);
+			InventoryView view = MenuType.GENERIC_9X1.builder()
+					.validator(_ -> allowed.get())
+					.build(player);
+			player.openInventory(view);
+
+			player.tick();
+			assertSame(view, player.getOpenInventory());
+
+			allowed.set(false);
+			player.tick();
+
+			assertEquals(InventoryType.CRAFTING, player.getOpenInventory().getType());
+			assertThat(server.getPluginManager(), hasFiredFilteredEvent(InventoryCloseEvent.class,
+					event -> event.getPlayer() == player && event.getReason() == InventoryCloseEvent.Reason.CANT_USE));
+		}
+
+		@Test
+		void invalidValidatorBlocksClickAfterBecomingInvalid()
+		{
+			PlayerMock player = server.addPlayer();
+			AtomicBoolean allowed = new AtomicBoolean(true);
+			InventoryView view = MenuType.GENERIC_9X1.builder()
+					.validator(_ -> allowed.get())
+					.build(player);
+			player.openInventory(view);
+
+			allowed.set(false);
+			new PlayerSimulation(player).simulateInventoryClick(0);
+
+			assertEquals(InventoryType.CRAFTING, player.getOpenInventory().getType());
+			assertThat(server.getPluginManager(), hasFiredFilteredEvent(InventoryCloseEvent.class,
+					event -> event.getPlayer() == player && event.getReason() == InventoryCloseEvent.Reason.CANT_USE));
+			assertThat(server.getPluginManager(), hasNotFiredEventInstance(InventoryClickEvent.class));
+		}
+
+		@Test
+		void invalidValidatorDoesNotCloseDifferentOpenView()
+		{
+			PlayerMock player = server.addPlayer();
+			InventoryView currentView = player.getOpenInventory();
+			InventoryView invalidView = MenuType.GENERIC_9X1.builder()
+					.validator(_ -> false)
+					.build(player);
+
+			new PlayerSimulation(player).simulateInventoryClick(invalidView, ClickType.LEFT, 0);
+
+			assertSame(currentView, player.getOpenInventory());
+			assertThat(server.getPluginManager(), hasNotFiredEventInstance(InventoryCloseEvent.class));
+			assertThat(server.getPluginManager(), hasNotFiredEventInstance(InventoryClickEvent.class));
+		}
+
+		@Test
+		void setValidatorNullClearsValidation()
+		{
+			PlayerMock player = server.addPlayer();
+			InventoryViewMock view = (InventoryViewMock) MenuType.GENERIC_9X1.builder()
+					.validator(_ -> false)
+					.build(player);
+
+			assertFalse(view.isValid());
+			view.setValidator(null);
+			assertTrue(view.isValid());
 		}
 
 	}

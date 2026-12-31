@@ -116,6 +116,25 @@
 	{
 		"ingredient": {
 			"choices": [
+				"minecraft:ice_ball"
+			],
+			"type": "material"
+		},
+		"input": {
+			"choices": [
+				"minecraft:lingering_potion"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:brewing/lingering_potion_awkward_ice_ball",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:lingering_potion"
+		}
+	},
+	{
+		"ingredient": {
+			"choices": [
 				"minecraft:magma_cream"
 			],
 			"type": "material"
@@ -298,6 +317,25 @@
 			"type": "material"
 		},
 		"key": "minecraft:brewing/lingering_potion_fire_resistance_redstone",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:lingering_potion"
+		}
+	},
+	{
+		"ingredient": {
+			"choices": [
+				"minecraft:redstone"
+			],
+			"type": "material"
+		},
+		"input": {
+			"choices": [
+				"minecraft:lingering_potion"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:brewing/lingering_potion_freezing_redstone",
 		"result": {
 			"amount": 1,
 			"type": "minecraft:lingering_potion"
@@ -1028,6 +1066,25 @@
 	{
 		"ingredient": {
 			"choices": [
+				"minecraft:ice_ball"
+			],
+			"type": "material"
+		},
+		"input": {
+			"choices": [
+				"minecraft:lingering_potion"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:brewing/lingering_potion_water_ice_ball",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:lingering_potion"
+		}
+	},
+	{
+		"ingredient": {
+			"choices": [
 				"minecraft:magma_cream"
 			],
 			"type": "material"
@@ -1332,6 +1389,25 @@
 	{
 		"ingredient": {
 			"choices": [
+				"minecraft:ice_ball"
+			],
+			"type": "material"
+		},
+		"input": {
+			"choices": [
+				"minecraft:potion"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:brewing/potion_awkward_ice_ball",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:potion"
+		}
+	},
+	{
+		"ingredient": {
+			"choices": [
 				"minecraft:magma_cream"
 			],
 			"type": "material"
@@ -1533,6 +1609,44 @@
 			"type": "material"
 		},
 		"key": "minecraft:brewing/potion_fire_resistance_redstone",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:potion"
+		}
+	},
+	{
+		"ingredient": {
+			"choices": [
+				"minecraft:gunpowder"
+			],
+			"type": "material"
+		},
+		"input": {
+			"choices": [
+				"minecraft:potion"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:brewing/potion_freezing_gunpowder",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:splash_potion"
+		}
+	},
+	{
+		"ingredient": {
+			"choices": [
+				"minecraft:redstone"
+			],
+			"type": "material"
+		},
+		"input": {
+			"choices": [
+				"minecraft:potion"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:brewing/potion_freezing_redstone",
 		"result": {
 			"amount": 1,
 			"type": "minecraft:potion"
@@ -1780,6 +1894,25 @@
 			"type": "material"
 		},
 		"key": "minecraft:brewing/potion_long_fire_resistance_gunpowder",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:splash_potion"
+		}
+	},
+	{
+		"ingredient": {
+			"choices": [
+				"minecraft:gunpowder"
+			],
+			"type": "material"
+		},
+		"input": {
+			"choices": [
+				"minecraft:potion"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:brewing/potion_long_freezing_gunpowder",
 		"result": {
 			"amount": 1,
 			"type": "minecraft:splash_potion"
@@ -3023,6 +3156,25 @@
 	{
 		"ingredient": {
 			"choices": [
+				"minecraft:ice_ball"
+			],
+			"type": "material"
+		},
+		"input": {
+			"choices": [
+				"minecraft:potion"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:brewing/potion_water_ice_ball",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:potion"
+		}
+	},
+	{
+		"ingredient": {
+			"choices": [
 				"minecraft:magma_cream"
 			],
 			"type": "material"
@@ -3384,6 +3536,25 @@
 	{
 		"ingredient": {
 			"choices": [
+				"minecraft:ice_ball"
+			],
+			"type": "material"
+		},
+		"input": {
+			"choices": [
+				"minecraft:splash_potion"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:brewing/splash_potion_awkward_ice_ball",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:splash_potion"
+		}
+	},
+	{
+		"ingredient": {
+			"choices": [
 				"minecraft:magma_cream"
 			],
 			"type": "material"
@@ -3585,6 +3756,44 @@
 			"type": "material"
 		},
 		"key": "minecraft:brewing/splash_potion_fire_resistance_redstone",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:splash_potion"
+		}
+	},
+	{
+		"ingredient": {
+			"choices": [
+				"minecraft:dragon_breath"
+			],
+			"type": "material"
+		},
+		"input": {
+			"choices": [
+				"minecraft:splash_potion"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:brewing/splash_potion_freezing_dragon_breath",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:lingering_potion"
+		}
+	},
+	{
+		"ingredient": {
+			"choices": [
+				"minecraft:redstone"
+			],
+			"type": "material"
+		},
+		"input": {
+			"choices": [
+				"minecraft:splash_potion"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:brewing/splash_potion_freezing_redstone",
 		"result": {
 			"amount": 1,
 			"type": "minecraft:splash_potion"
@@ -3832,6 +4041,25 @@
 			"type": "material"
 		},
 		"key": "minecraft:brewing/splash_potion_long_fire_resistance_dragon_breath",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:lingering_potion"
+		}
+	},
+	{
+		"ingredient": {
+			"choices": [
+				"minecraft:dragon_breath"
+			],
+			"type": "material"
+		},
+		"input": {
+			"choices": [
+				"minecraft:splash_potion"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:brewing/splash_potion_long_freezing_dragon_breath",
 		"result": {
 			"amount": 1,
 			"type": "minecraft:lingering_potion"
@@ -5067,6 +5295,25 @@
 			"type": "material"
 		},
 		"key": "minecraft:brewing/splash_potion_water_glowstone_dust",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:splash_potion"
+		}
+	},
+	{
+		"ingredient": {
+			"choices": [
+				"minecraft:ice_ball"
+			],
+			"type": "material"
+		},
+		"input": {
+			"choices": [
+				"minecraft:splash_potion"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:brewing/splash_potion_water_ice_ball",
 		"result": {
 			"amount": 1,
 			"type": "minecraft:splash_potion"

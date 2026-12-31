@@ -7,12 +7,13 @@ import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.data.BlockData;
 import org.jspecify.annotations.NullMarked;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
 import java.util.HashSet;
 import java.util.Set;
 
 @NullMarked
-public class PoiTypeMock implements PoiType
+public class PoiTypeMock implements PoiType, RegistryElementMock<PoiType>
 {
 
 	private final Set<BlockData> matchingStates;

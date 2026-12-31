@@ -8,22 +8,22 @@
 		{
 			"key": "minecraft:ash",
 			"name": "ASH",
-			"ordinal": 61
+			"ordinal": 60
 		},
 		{
 			"key": "minecraft:block",
 			"name": "BLOCK",
-			"ordinal": 32
+			"ordinal": 31
 		},
 		{
 			"key": "minecraft:block_crumble",
 			"name": "BLOCK_CRUMBLE",
-			"ordinal": 110
+			"ordinal": 109
 		},
 		{
 			"key": "minecraft:block_marker",
 			"name": "BLOCK_MARKER",
-			"ordinal": 116
+			"ordinal": 115
 		},
 		{
 			"key": "minecraft:bubble",
@@ -33,27 +33,27 @@
 		{
 			"key": "minecraft:bubble_column_up",
 			"name": "BUBBLE_COLUMN_UP",
-			"ordinal": 45
+			"ordinal": 44
 		},
 		{
 			"key": "minecraft:bubble_pop",
 			"name": "BUBBLE_POP",
-			"ordinal": 43
+			"ordinal": 42
 		},
 		{
 			"key": "minecraft:campfire_cosy_smoke",
 			"name": "CAMPFIRE_COSY_SMOKE",
-			"ordinal": 49
+			"ordinal": 48
 		},
 		{
 			"key": "minecraft:campfire_signal_smoke",
 			"name": "CAMPFIRE_SIGNAL_SMOKE",
-			"ordinal": 50
+			"ordinal": 49
 		},
 		{
 			"key": "minecraft:cherry_leaves",
 			"name": "CHERRY_LEAVES",
-			"ordinal": 91
+			"ordinal": 90
 		},
 		{
 			"key": "minecraft:cloud",
@@ -63,17 +63,17 @@
 		{
 			"key": "minecraft:composter",
 			"name": "COMPOSTER",
-			"ordinal": 51
+			"ordinal": 50
 		},
 		{
 			"key": "minecraft:copper_fire_flame",
 			"name": "COPPER_FIRE_FLAME",
-			"ordinal": 117
+			"ordinal": 116
 		},
 		{
 			"key": "minecraft:crimson_spore",
 			"name": "CRIMSON_SPORE",
-			"ordinal": 62
+			"ordinal": 61
 		},
 		{
 			"key": "minecraft:crit",
@@ -83,37 +83,37 @@
 		{
 			"key": "minecraft:current_down",
 			"name": "CURRENT_DOWN",
-			"ordinal": 44
+			"ordinal": 43
 		},
 		{
 			"key": "minecraft:damage_indicator",
 			"name": "DAMAGE_INDICATOR",
-			"ordinal": 37
+			"ordinal": 36
 		},
 		{
 			"key": "minecraft:dolphin",
 			"name": "DOLPHIN",
-			"ordinal": 47
+			"ordinal": 46
 		},
 		{
 			"key": "minecraft:dragon_breath",
 			"name": "DRAGON_BREATH",
-			"ordinal": 35
+			"ordinal": 34
 		},
 		{
 			"key": "minecraft:dripping_dripstone_lava",
 			"name": "DRIPPING_DRIPSTONE_LAVA",
-			"ordinal": 76
+			"ordinal": 75
 		},
 		{
 			"key": "minecraft:dripping_dripstone_water",
 			"name": "DRIPPING_DRIPSTONE_WATER",
-			"ordinal": 78
+			"ordinal": 77
 		},
 		{
 			"key": "minecraft:dripping_honey",
 			"name": "DRIPPING_HONEY",
-			"ordinal": 56
+			"ordinal": 55
 		},
 		{
 			"key": "minecraft:dripping_lava",
@@ -123,7 +123,7 @@
 		{
 			"key": "minecraft:dripping_obsidian_tear",
 			"name": "DRIPPING_OBSIDIAN_TEAR",
-			"ordinal": 65
+			"ordinal": 64
 		},
 		{
 			"key": "minecraft:dripping_water",
@@ -138,17 +138,17 @@
 		{
 			"key": "minecraft:dust_color_transition",
 			"name": "DUST_COLOR_TRANSITION",
-			"ordinal": 70
+			"ordinal": 69
 		},
 		{
 			"key": "minecraft:dust_pillar",
 			"name": "DUST_PILLAR",
-			"ordinal": 109
+			"ordinal": 108
 		},
 		{
 			"key": "minecraft:dust_plume",
 			"name": "DUST_PLUME",
-			"ordinal": 98
+			"ordinal": 97
 		},
 		{
 			"key": "minecraft:effect",
@@ -158,17 +158,17 @@
 		{
 			"key": "minecraft:egg_crack",
 			"name": "EGG_CRACK",
-			"ordinal": 97
+			"ordinal": 96
 		},
 		{
 			"key": "minecraft:elder_guardian",
 			"name": "ELDER_GUARDIAN",
-			"ordinal": 34
+			"ordinal": 33
 		},
 		{
 			"key": "minecraft:electric_spark",
 			"name": "ELECTRIC_SPARK",
-			"ordinal": 84
+			"ordinal": 83
 		},
 		{
 			"key": "minecraft:enchant",
@@ -183,7 +183,7 @@
 		{
 			"key": "minecraft:end_rod",
 			"name": "END_ROD",
-			"ordinal": 36
+			"ordinal": 35
 		},
 		{
 			"key": "minecraft:entity_effect",
@@ -203,52 +203,52 @@
 		{
 			"key": "minecraft:falling_dripstone_lava",
 			"name": "FALLING_DRIPSTONE_LAVA",
-			"ordinal": 77
+			"ordinal": 76
 		},
 		{
 			"key": "minecraft:falling_dripstone_water",
 			"name": "FALLING_DRIPSTONE_WATER",
-			"ordinal": 79
+			"ordinal": 78
 		},
 		{
 			"key": "minecraft:falling_dust",
 			"name": "FALLING_DUST",
-			"ordinal": 39
+			"ordinal": 38
 		},
 		{
 			"key": "minecraft:falling_honey",
 			"name": "FALLING_HONEY",
-			"ordinal": 57
+			"ordinal": 56
 		},
 		{
 			"key": "minecraft:falling_lava",
 			"name": "FALLING_LAVA",
-			"ordinal": 53
+			"ordinal": 52
 		},
 		{
 			"key": "minecraft:falling_nectar",
 			"name": "FALLING_NECTAR",
-			"ordinal": 59
+			"ordinal": 58
 		},
 		{
 			"key": "minecraft:falling_obsidian_tear",
 			"name": "FALLING_OBSIDIAN_TEAR",
-			"ordinal": 66
+			"ordinal": 65
 		},
 		{
 			"key": "minecraft:falling_spore_blossom",
 			"name": "FALLING_SPORE_BLOSSOM",
-			"ordinal": 72
+			"ordinal": 71
 		},
 		{
 			"key": "minecraft:falling_water",
 			"name": "FALLING_WATER",
-			"ordinal": 55
+			"ordinal": 54
 		},
 		{
 			"key": "minecraft:firefly",
 			"name": "FIREFLY",
-			"ordinal": 111
+			"ordinal": 110
 		},
 		{
 			"key": "minecraft:firework",
@@ -268,52 +268,57 @@
 		{
 			"key": "minecraft:flash",
 			"name": "FLASH",
-			"ordinal": 52
+			"ordinal": 51
+		},
+		{
+			"key": "minecraft:freezing",
+			"name": "FREEZING",
+			"ordinal": 127
 		},
 		{
 			"key": "minecraft:geyser",
 			"name": "GEYSER",
-			"ordinal": 124
+			"ordinal": 123
 		},
 		{
 			"key": "minecraft:geyser_base",
 			"name": "GEYSER_BASE",
-			"ordinal": 125
+			"ordinal": 124
 		},
 		{
 			"key": "minecraft:geyser_plume",
 			"name": "GEYSER_PLUME",
-			"ordinal": 126
+			"ordinal": 125
 		},
 		{
 			"key": "minecraft:geyser_poof",
 			"name": "GEYSER_POOF",
-			"ordinal": 127
+			"ordinal": 126
 		},
 		{
 			"key": "minecraft:glow",
 			"name": "GLOW",
-			"ordinal": 81
+			"ordinal": 80
 		},
 		{
 			"key": "minecraft:glow_squid_ink",
 			"name": "GLOW_SQUID_INK",
-			"ordinal": 80
+			"ordinal": 79
 		},
 		{
 			"key": "minecraft:gust",
 			"name": "GUST",
-			"ordinal": 100
+			"ordinal": 99
 		},
 		{
 			"key": "minecraft:gust_emitter_large",
 			"name": "GUST_EMITTER_LARGE",
-			"ordinal": 102
+			"ordinal": 101
 		},
 		{
 			"key": "minecraft:gust_emitter_small",
 			"name": "GUST_EMITTER_SMALL",
-			"ordinal": 103
+			"ordinal": 102
 		},
 		{
 			"key": "minecraft:happy_villager",
@@ -323,12 +328,12 @@
 		{
 			"key": "minecraft:heart",
 			"name": "HEART",
-			"ordinal": 30
+			"ordinal": 29
 		},
 		{
 			"key": "minecraft:infested",
 			"name": "INFESTED",
-			"ordinal": 107
+			"ordinal": 106
 		},
 		{
 			"key": "minecraft:instant_effect",
@@ -338,37 +343,32 @@
 		{
 			"key": "minecraft:item",
 			"name": "ITEM",
-			"ordinal": 31
+			"ordinal": 30
 		},
 		{
 			"key": "minecraft:item_cobweb",
 			"name": "ITEM_COBWEB",
-			"ordinal": 108
+			"ordinal": 107
 		},
 		{
 			"key": "minecraft:item_slime",
 			"name": "ITEM_SLIME",
-			"ordinal": 29
-		},
-		{
-			"key": "minecraft:item_snowball",
-			"name": "ITEM_SNOWBALL",
 			"ordinal": 28
 		},
 		{
 			"key": "minecraft:landing_honey",
 			"name": "LANDING_HONEY",
-			"ordinal": 58
+			"ordinal": 57
 		},
 		{
 			"key": "minecraft:landing_lava",
 			"name": "LANDING_LAVA",
-			"ordinal": 54
+			"ordinal": 53
 		},
 		{
 			"key": "minecraft:landing_obsidian_tear",
 			"name": "LANDING_OBSIDIAN_TEAR",
-			"ordinal": 67
+			"ordinal": 66
 		},
 		{
 			"key": "minecraft:large_smoke",
@@ -388,7 +388,7 @@
 		{
 			"key": "minecraft:nautilus",
 			"name": "NAUTILUS",
-			"ordinal": 46
+			"ordinal": 45
 		},
 		{
 			"key": "minecraft:note",
@@ -398,32 +398,32 @@
 		{
 			"key": "minecraft:noxious_gas",
 			"name": "NOXIOUS_GAS",
-			"ordinal": 120
+			"ordinal": 119
 		},
 		{
 			"key": "minecraft:noxious_gas_cloud",
 			"name": "NOXIOUS_GAS_CLOUD",
-			"ordinal": 121
+			"ordinal": 120
 		},
 		{
 			"key": "minecraft:ominous_spawning",
 			"name": "OMINOUS_SPAWNING",
-			"ordinal": 113
+			"ordinal": 112
 		},
 		{
 			"key": "minecraft:orange_poplar_leaves",
 			"name": "ORANGE_POPLAR_LEAVES",
-			"ordinal": 94
+			"ordinal": 93
 		},
 		{
 			"key": "minecraft:pale_oak_leaves",
 			"name": "PALE_OAK_LEAVES",
-			"ordinal": 92
+			"ordinal": 91
 		},
 		{
 			"key": "minecraft:pause_mob_growth",
 			"name": "PAUSE_MOB_GROWTH",
-			"ordinal": 118
+			"ordinal": 117
 		},
 		{
 			"key": "minecraft:poof",
@@ -438,62 +438,62 @@
 		{
 			"key": "minecraft:raid_omen",
 			"name": "RAID_OMEN",
-			"ordinal": 114
+			"ordinal": 113
 		},
 		{
 			"key": "minecraft:rain",
 			"name": "RAIN",
-			"ordinal": 33
+			"ordinal": 32
 		},
 		{
 			"key": "minecraft:red_poplar_leaves",
 			"name": "RED_POPLAR_LEAVES",
-			"ordinal": 93
+			"ordinal": 92
 		},
 		{
 			"key": "minecraft:reset_mob_growth",
 			"name": "RESET_MOB_GROWTH",
-			"ordinal": 119
+			"ordinal": 118
 		},
 		{
 			"key": "minecraft:reverse_portal",
 			"name": "REVERSE_PORTAL",
-			"ordinal": 68
+			"ordinal": 67
 		},
 		{
 			"key": "minecraft:scrape",
 			"name": "SCRAPE",
-			"ordinal": 85
+			"ordinal": 84
 		},
 		{
 			"key": "minecraft:sculk_charge",
 			"name": "SCULK_CHARGE",
-			"ordinal": 88
+			"ordinal": 87
 		},
 		{
 			"key": "minecraft:sculk_charge_pop",
 			"name": "SCULK_CHARGE_POP",
-			"ordinal": 89
+			"ordinal": 88
 		},
 		{
 			"key": "minecraft:sculk_soul",
 			"name": "SCULK_SOUL",
-			"ordinal": 87
+			"ordinal": 86
 		},
 		{
 			"key": "minecraft:shriek",
 			"name": "SHRIEK",
-			"ordinal": 90
+			"ordinal": 89
 		},
 		{
 			"key": "minecraft:small_flame",
 			"name": "SMALL_FLAME",
-			"ordinal": 74
+			"ordinal": 73
 		},
 		{
 			"key": "minecraft:small_gust",
 			"name": "SMALL_GUST",
-			"ordinal": 101
+			"ordinal": 100
 		},
 		{
 			"key": "minecraft:smoke",
@@ -503,32 +503,32 @@
 		{
 			"key": "minecraft:sneeze",
 			"name": "SNEEZE",
-			"ordinal": 48
+			"ordinal": 47
 		},
 		{
 			"key": "minecraft:snowflake",
 			"name": "SNOWFLAKE",
-			"ordinal": 75
+			"ordinal": 74
 		},
 		{
 			"key": "minecraft:sonic_boom",
 			"name": "SONIC_BOOM",
-			"ordinal": 86
+			"ordinal": 85
 		},
 		{
 			"key": "minecraft:soul",
 			"name": "SOUL",
-			"ordinal": 64
+			"ordinal": 63
 		},
 		{
 			"key": "minecraft:soul_fire_flame",
 			"name": "SOUL_FIRE_FLAME",
-			"ordinal": 60
+			"ordinal": 59
 		},
 		{
 			"key": "minecraft:spit",
 			"name": "SPIT",
-			"ordinal": 41
+			"ordinal": 40
 		},
 		{
 			"key": "minecraft:splash",
@@ -538,57 +538,57 @@
 		{
 			"key": "minecraft:spore_blossom_air",
 			"name": "SPORE_BLOSSOM_AIR",
-			"ordinal": 73
+			"ordinal": 72
 		},
 		{
 			"key": "minecraft:squid_ink",
 			"name": "SQUID_INK",
-			"ordinal": 42
+			"ordinal": 41
 		},
 		{
 			"key": "minecraft:sulfur_bubbles",
 			"name": "SULFUR_BUBBLES",
-			"ordinal": 123
+			"ordinal": 122
 		},
 		{
 			"key": "minecraft:sulfur_cube_goo",
 			"name": "SULFUR_CUBE_GOO",
-			"ordinal": 122
+			"ordinal": 121
 		},
 		{
 			"key": "minecraft:sweep_attack",
 			"name": "SWEEP_ATTACK",
-			"ordinal": 38
+			"ordinal": 37
 		},
 		{
 			"key": "minecraft:tinted_leaves",
 			"name": "TINTED_LEAVES",
-			"ordinal": 96
+			"ordinal": 95
 		},
 		{
 			"key": "minecraft:totem_of_undying",
 			"name": "TOTEM_OF_UNDYING",
-			"ordinal": 40
+			"ordinal": 39
 		},
 		{
 			"key": "minecraft:trail",
 			"name": "TRAIL",
-			"ordinal": 112
+			"ordinal": 111
 		},
 		{
 			"key": "minecraft:trial_omen",
 			"name": "TRIAL_OMEN",
-			"ordinal": 115
+			"ordinal": 114
 		},
 		{
 			"key": "minecraft:trial_spawner_detection",
 			"name": "TRIAL_SPAWNER_DETECTION",
-			"ordinal": 104
+			"ordinal": 103
 		},
 		{
 			"key": "minecraft:trial_spawner_detection_ominous",
 			"name": "TRIAL_SPAWNER_DETECTION_OMINOUS",
-			"ordinal": 105
+			"ordinal": 104
 		},
 		{
 			"key": "minecraft:underwater",
@@ -598,37 +598,37 @@
 		{
 			"key": "minecraft:vault_connection",
 			"name": "VAULT_CONNECTION",
-			"ordinal": 106
+			"ordinal": 105
 		},
 		{
 			"key": "minecraft:vibration",
 			"name": "VIBRATION",
-			"ordinal": 71
+			"ordinal": 70
 		},
 		{
 			"key": "minecraft:warped_spore",
 			"name": "WARPED_SPORE",
-			"ordinal": 63
+			"ordinal": 62
 		},
 		{
 			"key": "minecraft:wax_off",
 			"name": "WAX_OFF",
-			"ordinal": 83
+			"ordinal": 82
 		},
 		{
 			"key": "minecraft:wax_on",
 			"name": "WAX_ON",
-			"ordinal": 82
+			"ordinal": 81
 		},
 		{
 			"key": "minecraft:white_ash",
 			"name": "WHITE_ASH",
-			"ordinal": 69
+			"ordinal": 68
 		},
 		{
 			"key": "minecraft:white_smoke",
 			"name": "WHITE_SMOKE",
-			"ordinal": 99
+			"ordinal": 98
 		},
 		{
 			"key": "minecraft:witch",
@@ -638,7 +638,7 @@
 		{
 			"key": "minecraft:yellow_poplar_leaves",
 			"name": "YELLOW_POPLAR_LEAVES",
-			"ordinal": 95
+			"ordinal": 94
 		}
 	]
 }

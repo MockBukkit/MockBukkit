@@ -3,9 +3,10 @@ package org.mockbukkit.mockbukkit.entity.variant;
 import com.google.gson.JsonObject;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Villager;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 import org.mockbukkit.mockbukkit.util.OldKeyedEnumMock;
 
-public class VillagerTypeMock extends OldKeyedEnumMock<Villager.Type> implements Villager.Type
+public class VillagerTypeMock extends OldKeyedEnumMock<Villager.Type> implements Villager.Type, RegistryElementMock<Villager.Type>
 {
 
 	public VillagerTypeMock(String name, int ordinal, NamespacedKey key)

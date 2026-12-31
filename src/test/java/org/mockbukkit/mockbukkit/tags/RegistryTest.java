@@ -42,7 +42,7 @@ class RegistryTest
 	static Stream<Tag<?>> getEmptyTags()
 	{
 		return Stream.of(
-				DamageTypeTags.BYPASSES_COOLDOWN,
+				DamageTypeTags.NO_HURT_SOUND,
 				Tag.INCORRECT_FOR_NETHERITE_TOOL,
 				Tag.INCORRECT_FOR_DIAMOND_TOOL,
 				Tag.SUPPORTS_FROGSPAWN,

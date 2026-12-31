@@ -213,6 +213,62 @@
 		"group": "",
 		"input": {
 			"choices": [
+				"minecraft:calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:calcite_pillar_from_calcite_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:calcite_pillar"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:calcite_slab_from_calcite_stonecutting",
+		"result": {
+			"amount": 2,
+			"type": "minecraft:calcite_slab"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:calcite_stairs_from_calcite_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:calcite_stairs"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:calcite_wall_from_calcite_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:calcite_wall"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
 				"minecraft:cinnabar"
 			],
 			"type": "material"
@@ -291,6 +347,34 @@
 		"result": {
 			"amount": 1,
 			"type": "minecraft:chiseled_nether_bricks"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:packed_ice_bricks"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:chiseled_packed_ice_from_packed_ice_bricks_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:chiseled_packed_ice"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:packed_ice"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:chiseled_packed_ice_from_packed_ice_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:chiseled_packed_ice"
 		}
 	},
 	{
@@ -2341,6 +2425,104 @@
 		"group": "",
 		"input": {
 			"choices": [
+				"minecraft:packed_ice_bricks"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:packed_ice_brick_slab_from_packed_ice_bricks_stonecutting",
+		"result": {
+			"amount": 2,
+			"type": "minecraft:packed_ice_brick_slab"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:packed_ice"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:packed_ice_brick_slab_from_packed_ice_stonecutting",
+		"result": {
+			"amount": 2,
+			"type": "minecraft:packed_ice_brick_slab"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:packed_ice_bricks"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:packed_ice_brick_stairs_from_packed_ice_bricks_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:packed_ice_brick_stairs"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:packed_ice"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:packed_ice_brick_stairs_from_packed_ice_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:packed_ice_brick_stairs"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:packed_ice_bricks"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:packed_ice_brick_wall_from_packed_ice_bricks_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:packed_ice_brick_wall"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:packed_ice"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:packed_ice_brick_wall_from_packed_ice_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:packed_ice_brick_wall"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:packed_ice"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:packed_ice_bricks_from_packed_ice_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:packed_ice_bricks"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
 				"minecraft:pink_concrete"
 			],
 			"type": "material"
@@ -2699,6 +2881,258 @@
 		"result": {
 			"amount": 1,
 			"type": "minecraft:polished_blackstone_wall"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:polished_calcite_brick_slab_from_calcite_stonecutting",
+		"result": {
+			"amount": 2,
+			"type": "minecraft:polished_calcite_brick_slab"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:polished_calcite_bricks"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:polished_calcite_brick_slab_from_polished_calcite_bricks_stonecutting",
+		"result": {
+			"amount": 2,
+			"type": "minecraft:polished_calcite_brick_slab"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:polished_calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:polished_calcite_brick_slab_from_polished_calcite_stonecutting",
+		"result": {
+			"amount": 2,
+			"type": "minecraft:polished_calcite_brick_slab"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:polished_calcite_brick_stairs_from_calcite_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:polished_calcite_brick_stairs"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:polished_calcite_bricks"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:polished_calcite_brick_stairs_from_polished_calcite_bricks_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:polished_calcite_brick_stairs"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:polished_calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:polished_calcite_brick_stairs_from_polished_calcite_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:polished_calcite_brick_stairs"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:polished_calcite_brick_wall_from_calcite_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:polished_calcite_brick_wall"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:polished_calcite_bricks"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:polished_calcite_brick_wall_from_polished_calcite_bricks_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:polished_calcite_brick_wall"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:polished_calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:polished_calcite_brick_wall_from_polished_calcite_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:polished_calcite_brick_wall"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:polished_calcite_bricks_from_calcite_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:polished_calcite_bricks"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:polished_calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:polished_calcite_bricks_from_polished_calcite_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:polished_calcite_bricks"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:polished_calcite_from_calcite_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:polished_calcite"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:polished_calcite_slab_from_calcite_stonecutting",
+		"result": {
+			"amount": 2,
+			"type": "minecraft:polished_calcite_slab"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:polished_calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:polished_calcite_slab_from_polished_calcite_stonecutting",
+		"result": {
+			"amount": 2,
+			"type": "minecraft:polished_calcite_slab"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:polished_calcite_stairs_from_calcite_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:polished_calcite_stairs"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:polished_calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:polished_calcite_stairs_from_polished_calcite_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:polished_calcite_stairs"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:polished_calcite_wall_from_calcite_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:polished_calcite_wall"
+		}
+	},
+	{
+		"group": "",
+		"input": {
+			"choices": [
+				"minecraft:polished_calcite"
+			],
+			"type": "material"
+		},
+		"key": "minecraft:polished_calcite_wall_from_polished_calcite_stonecutting",
+		"result": {
+			"amount": 1,
+			"type": "minecraft:polished_calcite_wall"
 		}
 	},
 	{

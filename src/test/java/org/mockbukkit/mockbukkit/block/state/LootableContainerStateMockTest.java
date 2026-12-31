@@ -1,5 +1,6 @@
 package org.mockbukkit.mockbukkit.block.state;
 
+import io.papermc.paper.loot.LootContextKey;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.Inventory;
@@ -8,6 +9,8 @@ import org.bukkit.loot.LootContext;
 import org.bukkit.loot.LootTable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,6 +24,7 @@ import org.mockbukkit.mockbukkit.world.WorldMock;
 import java.util.Collection;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -63,9 +67,39 @@ class LootableContainerStateMockTest
 			}
 
 			@Override
+			public Collection<ItemStack> populateLoot(LootContext context)
+			{
+				return List.of();
+			}
+
+			@Override
 			public void fillInventory(@NotNull Inventory inventory, @Nullable Random random, @NotNull LootContext context)
 			{
 				// Nothing to fill.
+			}
+
+			@Override
+			public void fillInventory(Inventory inventory, LootContext context)
+			{
+				// Nothing to fill.
+			}
+
+			@Override
+			public @Unmodifiable @NonNull Set<LootContextKey> requiredContextKeys()
+			{
+				return Set.of();
+			}
+
+			@Override
+			public @Unmodifiable @NonNull Set<LootContextKey> allowedContextKeys()
+			{
+				return Set.of();
+			}
+
+			@Override
+			public boolean isValidContext(LootContext context)
+			{
+				return false;
 			}
 
 			@Override

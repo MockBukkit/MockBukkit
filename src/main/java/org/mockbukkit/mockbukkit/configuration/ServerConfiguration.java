@@ -7,6 +7,7 @@ import org.bukkit.Server;
 import org.bukkit.entity.SpawnCategory;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.mockbukkit.mockbukkit.ServerMock;
 
 /**
@@ -41,6 +42,7 @@ public class ServerConfiguration
 	private final Object2LongOpenHashMap<SpawnCategory> ticksPerSpawn = new Object2LongOpenHashMap<>();
 	private final Object2IntOpenHashMap<SpawnCategory> spawnLimits = new Object2IntOpenHashMap<>();
 	private boolean sendChatPreviews = false;
+	private String statusContactDetails = "";
 
 	public ServerConfiguration()
 	{
@@ -397,6 +399,24 @@ public class ServerConfiguration
 	public void setPvpEnabled(boolean pvpEnabled)
 	{
 		this.pvpEnabled = pvpEnabled;
+	}
+
+	/**
+	 * @return The status contact details, or null if not set.
+	 * @see ServerMock#getContact()
+	 */
+	public @Nullable String getStatusContactDetails()
+	{
+		return this.statusContactDetails.isEmpty() ? null : this.statusContactDetails;
+	}
+
+	/**
+	 * @param statusContactDetails The status contact details.
+	 * @see ServerMock#getContact()
+	 */
+	public void setStatusContactDetails(@Nullable String statusContactDetails)
+	{
+		this.statusContactDetails = statusContactDetails == null ? "" : statusContactDetails;
 	}
 
 	/**

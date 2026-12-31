@@ -5,8 +5,9 @@ import com.google.gson.JsonObject;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Chicken;
 import org.jetbrains.annotations.NotNull;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
-public class ChickenVariantMock implements Chicken.Variant
+public class ChickenVariantMock implements Chicken.Variant, RegistryElementMock<Chicken.Variant>
 {
 
 	public static ChickenVariantMock from(JsonObject jsonObject)

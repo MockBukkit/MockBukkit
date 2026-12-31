@@ -1,7 +1,7 @@
 package io.papermc.paper.datacomponent.item.consumable;
 
 import io.papermc.paper.registry.set.RegistryKeySet;
-import net.kyori.adventure.key.Key;
+import org.bukkit.Sound;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.jspecify.annotations.NullMarked;
@@ -32,7 +32,7 @@ public class ConsumableTypesBridgeMock implements ConsumableTypesBridge
 	}
 
 	@Override
-	public ConsumeEffect.PlaySound playSoundEffect(Key sound)
+	public ConsumeEffect.PlaySound playSoundEffect(Sound sound)
 	{
 		return new ConsumeEffectMock.PlaySoundMock(sound);
 	}

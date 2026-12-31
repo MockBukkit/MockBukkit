@@ -127,6 +127,13 @@
 			"typed": "minecraft:hopper"
 		},
 		{
+			"key": "minecraft:jukebox",
+			"requiredFeatures": [
+				"minecraft:vanilla"
+			],
+			"typed": "minecraft:jukebox"
+		},
+		{
 			"key": "minecraft:lectern",
 			"requiredFeatures": [
 				"minecraft:vanilla"

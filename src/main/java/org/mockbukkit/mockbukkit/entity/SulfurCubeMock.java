@@ -11,11 +11,12 @@ import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.NullMarked;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
 import java.util.UUID;
 
 @NullMarked
-public class SulfurCubeMock extends AgeableMock implements SulfurCube
+public class SulfurCubeMock extends AgeableMock implements SulfurCube, RegistryElementMock<SulfurCube>
 {
 	private int fuseTicks = -1;
 	private boolean isFromBucket = false;
@@ -154,7 +155,7 @@ public class SulfurCubeMock extends AgeableMock implements SulfurCube
 		return EntityType.SULFUR_CUBE;
 	}
 
-	public record ArchetypeMock(NamespacedKey key) implements Archetype
+	public record ArchetypeMock(NamespacedKey key) implements Archetype, RegistryElementMock<Archetype>
 	{
 
 		@Override

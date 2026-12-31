@@ -8,8 +8,9 @@ import org.bukkit.generator.structure.Structure;
 import org.bukkit.generator.structure.StructureType;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 
-public class StructureMock extends Structure
+public class StructureMock extends Structure implements RegistryElementMock<Structure>
 {
 
 	private final NamespacedKey key;

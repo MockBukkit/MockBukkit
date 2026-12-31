@@ -17,12 +17,13 @@ import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.NonNull;
 import org.mockbukkit.mockbukkit.block.data.BlockDataMock;
 import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
+import org.mockbukkit.mockbukkit.registry.RegistryElementMock;
 import org.mockbukkit.mockbukkit.util.NbtParser;
 
 import java.util.Collection;
 import java.util.function.Consumer;
 
-public class BlockTypeMock<B extends BlockData> implements BlockType.Typed<B>
+public class BlockTypeMock<B extends BlockData> implements BlockType.Typed<B>, RegistryElementMock<BlockType>
 {
 
 	private final NamespacedKey key;

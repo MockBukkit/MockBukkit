@@ -275,4 +275,10 @@ public class MockBukkitInternalAPIBridge implements InternalAPIBridge
 		throw new UnimplementedOperationException();
 	}
 
+	@Override
+	public Predicate<CommandSourceStack> hasPermission(String permission)
+	{
+		return source -> source.getSender().hasPermission(permission);
+	}
+
 }
