@@ -1,6 +1,8 @@
 package io.papermc.paper.command.brigadier.argument;
 
 import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import io.papermc.paper.command.brigadier.argument.predicate.BlockInWorldPredicate;
 import io.papermc.paper.command.brigadier.argument.predicate.ItemStackPredicate;
 import io.papermc.paper.command.brigadier.argument.range.DoubleRangeProvider;
@@ -15,8 +17,10 @@ import io.papermc.paper.command.brigadier.argument.resolvers.RotationResolver;
 import io.papermc.paper.command.brigadier.argument.resolvers.selector.EntitySelectorArgumentResolver;
 import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
 import io.papermc.paper.entity.LookAnchor;
+import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.TypedKey;
+import net.kyori.adventure.key.InvalidKeyException;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -25,6 +29,7 @@ import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.GameMode;
 import org.bukkit.HeightMap;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.World;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.structure.Mirror;
@@ -34,10 +39,15 @@ import org.bukkit.scoreboard.Criteria;
 import org.bukkit.scoreboard.DisplaySlot;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
+import org.mockbukkit.mockbukkit.command.brigadier.argument.EnumArgumentTypeMock;
+import org.mockbukkit.mockbukkit.command.brigadier.argument.KeyArgumentTypeMock;
 import org.mockbukkit.mockbukkit.command.brigadier.argument.PatternArgumentTypeMock;
 import org.mockbukkit.mockbukkit.command.brigadier.argument.PlayerArgumentTypeMock;
+import org.mockbukkit.mockbukkit.command.brigadier.argument.RangeArgumentTypeMock;
 import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
 
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -55,13 +65,13 @@ public class VanillaArgumentProviderMock implements VanillaArgumentProvider
 	@Override
 	public ArgumentType<Key> key()
 	{
-		throw new UnimplementedOperationException();
+		return new KeyArgumentTypeMock<>(VanillaArgumentProviderMock::parseKey);
 	}
 
 	@Override
 	public ArgumentType<Integer> time(int min)
 	{
-		throw new UnimplementedOperationException();
+		return IntegerArgumentType.integer(min);
 	}
 
 	@Override
@@ -73,13 +83,14 @@ public class VanillaArgumentProviderMock implements VanillaArgumentProvider
 	@Override
 	public <T> ArgumentType<T> resource(RegistryKey<T> registryKey)
 	{
-		throw new UnimplementedOperationException();
+		return new KeyArgumentTypeMock<>(input -> parseNamespacedKey(input)
+				.flatMap(key -> getRegistryValue(registryKey, key)));
 	}
 
 	@Override
 	public <T> ArgumentType<TypedKey<T>> resourceKey(RegistryKey<T> registryKey)
 	{
-		throw new UnimplementedOperationException();
+		return new KeyArgumentTypeMock<>(input -> parseKey(input).map(registryKey::typedKey));
 	}
 
 	@Override
@@ -97,7 +108,7 @@ public class VanillaArgumentProviderMock implements VanillaArgumentProvider
 	@Override
 	public ArgumentType<HeightMap> heightMap()
 	{
-		throw new UnimplementedOperationException();
+		return new EnumArgumentTypeMock<>(HeightMap.class);
 	}
 
 	@Override
@@ -115,7 +126,7 @@ public class VanillaArgumentProviderMock implements VanillaArgumentProvider
 	@Override
 	public ArgumentType<LookAnchor> entityAnchor()
 	{
-		throw new UnimplementedOperationException();
+		return new EnumArgumentTypeMock<>(LookAnchor.class);
 	}
 
 	@Override
@@ -133,19 +144,19 @@ public class VanillaArgumentProviderMock implements VanillaArgumentProvider
 	@Override
 	public ArgumentType<Mirror> templateMirror()
 	{
-		throw new UnimplementedOperationException();
+		return new EnumArgumentTypeMock<>(Mirror.class);
 	}
 
 	@Override
 	public ArgumentType<DoubleRangeProvider> doubleRange()
 	{
-		throw new UnimplementedOperationException();
+		return new RangeArgumentTypeMock<>(DoubleArgumentType.doubleArg(), range -> () -> range);
 	}
 
 	@Override
 	public ArgumentType<IntegerRangeProvider> integerRange()
 	{
-		throw new UnimplementedOperationException();
+		return new RangeArgumentTypeMock<>(IntegerArgumentType.integer(), range -> () -> range);
 	}
 
 	@Override
@@ -157,7 +168,7 @@ public class VanillaArgumentProviderMock implements VanillaArgumentProvider
 	@Override
 	public ArgumentType<StructureRotation> templateRotation()
 	{
-		throw new UnimplementedOperationException();
+		return new EnumArgumentTypeMock<>(StructureRotation.class);
 	}
 
 	@Override
@@ -187,7 +198,16 @@ public class VanillaArgumentProviderMock implements VanillaArgumentProvider
 	@Override
 	public ArgumentType<GameMode> gameMode()
 	{
-		throw new UnimplementedOperationException();
+		return new EnumArgumentTypeMock<>(Map.ofEntries(
+				Map.entry("survival", GameMode.SURVIVAL),
+				Map.entry("s", GameMode.SURVIVAL),
+				Map.entry("creative", GameMode.CREATIVE),
+				Map.entry("c", GameMode.CREATIVE),
+				Map.entry("adventure", GameMode.ADVENTURE),
+				Map.entry("a", GameMode.ADVENTURE),
+				Map.entry("spectator", GameMode.SPECTATOR),
+				Map.entry("sp", GameMode.SPECTATOR)
+		));
 	}
 
 	@Override
@@ -247,7 +267,7 @@ public class VanillaArgumentProviderMock implements VanillaArgumentProvider
 	@Override
 	public ArgumentType<DisplaySlot> scoreboardDisplaySlot()
 	{
-		throw new UnimplementedOperationException();
+		return new EnumArgumentTypeMock<>(DisplaySlot.class, DisplaySlot::getId);
 	}
 
 	@Override
@@ -265,13 +285,37 @@ public class VanillaArgumentProviderMock implements VanillaArgumentProvider
 	@Override
 	public ArgumentType<NamespacedKey> namespacedKey()
 	{
-		throw new UnimplementedOperationException();
+		return new KeyArgumentTypeMock<>(VanillaArgumentProviderMock::parseNamespacedKey);
 	}
 
 	@Override
 	public ArgumentType<String> pattern(Pattern pattern, @Nullable Component errorMessage)
 	{
 		return new PatternArgumentTypeMock(pattern, errorMessage);
+	}
+
+	private static Optional<Key> parseKey(String input)
+	{
+		try
+		{
+			return Optional.of(Key.key(input));
+		}
+		catch (InvalidKeyException exception)
+		{
+			return Optional.empty();
+		}
+	}
+
+	private static Optional<NamespacedKey> parseNamespacedKey(String input)
+	{
+		return Optional.ofNullable(NamespacedKey.fromString(input));
+	}
+
+	@SuppressWarnings({"rawtypes", "unchecked"})
+	private static <T> Optional<T> getRegistryValue(RegistryKey<T> registryKey, NamespacedKey key)
+	{
+		Registry registry = RegistryAccess.registryAccess().getRegistry((RegistryKey) registryKey);
+		return Optional.ofNullable((T) registry.get(key));
 	}
 
 }
