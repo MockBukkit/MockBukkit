@@ -7,6 +7,7 @@ import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.identity.Identity;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.util.TriState;
 import net.md_5.bungee.api.ChatColor;
 import net.md_5.bungee.api.chat.BaseComponent;
@@ -29,6 +30,8 @@ import org.bukkit.WeatherType;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -118,6 +121,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -398,6 +402,93 @@ class PlayerMockTest
 		assertEquals(0, player.getLevel());
 		assertEquals(0, player.getExp(), 1e-6);
 		assertEquals(0, player.getFoodLevel());
+	}
+
+	@Test
+	void setHealth_Zero_UsesGenericDeathMessage()
+	{
+		AtomicReference<PlayerDeathEvent> death = new AtomicReference<>();
+		server.getPluginManager().registerEvents(new Listener()
+		{
+			@EventHandler
+			void onPlayerDeathEvent(PlayerDeathEvent event)
+			{
+				death.set(event);
+			}
+		}, MockBukkit.createMockPlugin());
+
+		player.setHealth(0);
+
+		assertNotNull(death.get());
+		assertEquals("player died", PlainTextComponentSerializer.plainText().serialize(death.get().deathMessage()));
+	}
+
+	@Test
+	void damage_PlayerKilledByPlayer_UsesCombatTrackerDeathMessage()
+	{
+		AtomicReference<PlayerDeathEvent> death = new AtomicReference<>();
+		server.getPluginManager().registerEvents(new Listener()
+		{
+			@EventHandler
+			void onPlayerDeathEvent(PlayerDeathEvent event)
+			{
+				death.set(event);
+			}
+		}, MockBukkit.createMockPlugin());
+		var killer = server.addPlayer("killer");
+
+		player.simulateDamage(player.getHealth(), killer);
+
+		assertNotNull(death.get());
+		assertEquals("player was slain by killer", PlainTextComponentSerializer.plainText().serialize(death.get().deathMessage()));
+	}
+
+	@Test
+	void damage_PlayerKilledByPlayer_RecordsCausingEntityAndEntersCombat()
+	{
+		var killer = server.addPlayer("killer");
+
+		player.simulateDamage(5, killer);
+
+		assertEquals(killer, player.getCombatTracker().getCombatEntries().getLast().getDamageSource().getCausingEntity());
+		assertTrue(player.getCombatTracker().isInCombat());
+	}
+
+	@Test
+	void damage_PlayerKilledByLethalFallOnLadder_UsesFallLocationDeathMessage()
+	{
+		AtomicReference<PlayerDeathEvent> death = new AtomicReference<>();
+		server.getPluginManager().registerEvents(new Listener()
+		{
+			@EventHandler
+			void onPlayerDeathEvent(PlayerDeathEvent event)
+			{
+				death.set(event);
+			}
+		}, MockBukkit.createMockPlugin());
+		Location ladder = new Location(player.getWorld(), 0, 64, 0);
+		player.getWorld().getBlockAt(ladder).setType(Material.LADDER);
+		player.setLastClimbableLocation(ladder);
+		player.setFallDistance(6);
+
+		player.simulateDamage(player.getHealth(), DamageSource.builder(DamageType.FALL).build());
+
+		assertNotNull(death.get());
+		assertEquals("player fell off a ladder", PlainTextComponentSerializer.plainText().serialize(death.get().deathMessage()));
+	}
+
+	@Test
+	void damage_InvulnerablePlayer_DoesNotRecordCombatEntry()
+	{
+		var killer = server.addPlayer("killer");
+		player.setInvulnerable(true);
+
+		player.simulateDamage(5, killer);
+
+		assertEquals(player.getMaxHealth(), player.getHealth(), 0);
+		assertTrue(player.getCombatTracker().getCombatEntries().isEmpty());
+		assertFalse(player.getCombatTracker().isTakingDamage());
+		assertFalse(player.getCombatTracker().isInCombat());
 	}
 
 	@Test

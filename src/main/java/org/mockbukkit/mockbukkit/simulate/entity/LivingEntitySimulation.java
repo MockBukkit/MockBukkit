@@ -1,15 +1,18 @@
 package org.mockbukkit.mockbukkit.simulate.entity;
 
+import org.bukkit.GameMode;
 import org.bukkit.NamespacedKey;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.HumanEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.mockbukkit.mockbukkit.entity.LivingEntityMock;
+import org.mockbukkit.mockbukkit.world.damagesource.CombatEntryMock;
 
 import java.util.Map;
 
@@ -89,10 +92,16 @@ public class LivingEntitySimulation
 			event = new EntityDamageEvent(livingEntityMock, cause, source, amount);
 		}
 
-		if (event.callEvent())
+		if (event.callEvent() && canApplyDamage(source))
 		{
 			livingEntityMock.setLastDamageCause(event);
 			amount = event.getDamage();
+			livingEntityMock.getCombatTracker().addCombatEntry(CombatEntryMock.builder()
+					.damageSource(source)
+					.damage((float) amount)
+					.fallLocationType(livingEntityMock.getCombatTracker().calculateFallLocationType())
+					.fallDistance(livingEntityMock.getFallDistance())
+					.build());
 			livingEntityMock.damage(amount, source.getDirectEntity());
 		}
 		return event;
@@ -119,10 +128,23 @@ public class LivingEntitySimulation
 		DamageSource.Builder damageSourceBuilder = DamageSource.builder(damageType);
 		if (source != null)
 		{
-			damageSourceBuilder.withDamageLocation(source.getLocation()).withDirectEntity(source);
+			damageSourceBuilder.withDamageLocation(source.getLocation()).withCausingEntity(source).withDirectEntity(source);
 		}
 		DamageSource damageSource = damageSourceBuilder.build();
 		return simulateDamage(amount, damageSource);
+	}
+
+	/**
+	 * Mirrors the invulnerability check in {@link LivingEntityMock#damage(double, Entity)} so rejected damage
+	 * does not leave a combat entry behind.
+	 */
+	private boolean canApplyDamage(@NotNull DamageSource source)
+	{
+		if (!livingEntityMock.isInvulnerable())
+		{
+			return true;
+		}
+		return source.getDirectEntity() instanceof Player player && player.getGameMode() == GameMode.CREATIVE;
 	}
 
 	/**
