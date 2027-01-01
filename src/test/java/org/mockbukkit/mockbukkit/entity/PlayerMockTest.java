@@ -30,6 +30,8 @@ import org.bukkit.WeatherType;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -439,6 +441,43 @@ class PlayerMockTest
 
 		assertNotNull(death.get());
 		assertEquals("player was slain by killer", PlainTextComponentSerializer.plainText().serialize(death.get().deathMessage()));
+	}
+
+	@Test
+	void damage_PlayerKilledByLethalFallOnLadder_UsesFallLocationDeathMessage()
+	{
+		AtomicReference<PlayerDeathEvent> death = new AtomicReference<>();
+		server.getPluginManager().registerEvents(new Listener()
+		{
+			@EventHandler
+			void onPlayerDeathEvent(PlayerDeathEvent event)
+			{
+				death.set(event);
+			}
+		}, MockBukkit.createMockPlugin());
+		Location ladder = new Location(player.getWorld(), 0, 64, 0);
+		player.getWorld().getBlockAt(ladder).setType(Material.LADDER);
+		player.setLastClimbableLocation(ladder);
+		player.setFallDistance(6);
+
+		player.simulateDamage(player.getHealth(), DamageSource.builder(DamageType.FALL).build());
+
+		assertNotNull(death.get());
+		assertEquals("player fell off a ladder", PlainTextComponentSerializer.plainText().serialize(death.get().deathMessage()));
+	}
+
+	@Test
+	void damage_InvulnerablePlayer_DoesNotRecordCombatEntry()
+	{
+		var killer = server.addPlayer("killer");
+		player.setInvulnerable(true);
+
+		player.simulateDamage(5, killer);
+
+		assertEquals(player.getMaxHealth(), player.getHealth(), 0);
+		assertTrue(player.getCombatTracker().getCombatEntries().isEmpty());
+		assertFalse(player.getCombatTracker().isTakingDamage());
+		assertFalse(player.getCombatTracker().isInCombat());
 	}
 
 	@Test
