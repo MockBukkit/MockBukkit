@@ -444,6 +444,17 @@ class PlayerMockTest
 	}
 
 	@Test
+	void damage_PlayerKilledByPlayer_RecordsCausingEntityAndEntersCombat()
+	{
+		var killer = server.addPlayer("killer");
+
+		player.simulateDamage(5, killer);
+
+		assertEquals(killer, player.getCombatTracker().getCombatEntries().getLast().getDamageSource().getCausingEntity());
+		assertTrue(player.getCombatTracker().isInCombat());
+	}
+
+	@Test
 	void damage_PlayerKilledByLethalFallOnLadder_UsesFallLocationDeathMessage()
 	{
 		AtomicReference<PlayerDeathEvent> death = new AtomicReference<>();

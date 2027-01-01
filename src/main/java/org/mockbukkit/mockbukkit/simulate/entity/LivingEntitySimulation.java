@@ -128,7 +128,7 @@ public class LivingEntitySimulation
 		DamageSource.Builder damageSourceBuilder = DamageSource.builder(damageType);
 		if (source != null)
 		{
-			damageSourceBuilder.withDamageLocation(source.getLocation()).withDirectEntity(source);
+			damageSourceBuilder.withDamageLocation(source.getLocation()).withCausingEntity(source).withDirectEntity(source);
 		}
 		DamageSource damageSource = damageSourceBuilder.build();
 		return simulateDamage(amount, damageSource);
