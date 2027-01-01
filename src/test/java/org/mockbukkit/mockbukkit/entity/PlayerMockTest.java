@@ -7,6 +7,7 @@ import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.identity.Identity;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.util.TriState;
 import net.md_5.bungee.api.ChatColor;
 import net.md_5.bungee.api.chat.BaseComponent;
@@ -118,6 +119,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -398,6 +400,45 @@ class PlayerMockTest
 		assertEquals(0, player.getLevel());
 		assertEquals(0, player.getExp(), 1e-6);
 		assertEquals(0, player.getFoodLevel());
+	}
+
+	@Test
+	void setHealth_Zero_UsesGenericDeathMessage()
+	{
+		AtomicReference<PlayerDeathEvent> death = new AtomicReference<>();
+		server.getPluginManager().registerEvents(new Listener()
+		{
+			@EventHandler
+			void onPlayerDeathEvent(PlayerDeathEvent event)
+			{
+				death.set(event);
+			}
+		}, MockBukkit.createMockPlugin());
+
+		player.setHealth(0);
+
+		assertNotNull(death.get());
+		assertEquals("player died", PlainTextComponentSerializer.plainText().serialize(death.get().deathMessage()));
+	}
+
+	@Test
+	void damage_PlayerKilledByPlayer_UsesCombatTrackerDeathMessage()
+	{
+		AtomicReference<PlayerDeathEvent> death = new AtomicReference<>();
+		server.getPluginManager().registerEvents(new Listener()
+		{
+			@EventHandler
+			void onPlayerDeathEvent(PlayerDeathEvent event)
+			{
+				death.set(event);
+			}
+		}, MockBukkit.createMockPlugin());
+		var killer = server.addPlayer("killer");
+
+		player.simulateDamage(player.getHealth(), killer);
+
+		assertNotNull(death.get());
+		assertEquals("player was slain by killer", PlainTextComponentSerializer.plainText().serialize(death.get().deathMessage()));
 	}
 
 	@Test

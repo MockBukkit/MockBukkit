@@ -10,6 +10,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.mockbukkit.mockbukkit.entity.LivingEntityMock;
+import org.mockbukkit.mockbukkit.world.damagesource.CombatEntryMock;
 
 import java.util.Map;
 
@@ -93,6 +94,11 @@ public class LivingEntitySimulation
 		{
 			livingEntityMock.setLastDamageCause(event);
 			amount = event.getDamage();
+			livingEntityMock.getCombatTracker().addCombatEntry(CombatEntryMock.builder()
+					.damageSource(source)
+					.damage((float) amount)
+					.fallDistance(livingEntityMock.getFallDistance())
+					.build());
 			livingEntityMock.damage(amount, source.getDirectEntity());
 		}
 		return event;

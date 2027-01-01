@@ -2418,23 +2418,24 @@ public class PlayerMock extends HumanEntityMock implements Player, SoundReceiver
 		}
 
 		DamageSource dmg;
-		String msg;
-		if (getLastDamageCause() != null && getLastDamageCause().getDamageSource().getDirectEntity() instanceof Player player)
+		if (getLastDamageCause() != null)
 		{
-			dmg = DamageSource.builder(DamageType.PLAYER_ATTACK).build();
-			setKiller(player);
-			msg = getName() + " was slain by " + player.getName();
+			dmg = getLastDamageCause().getDamageSource();
+			if (dmg.getDirectEntity() instanceof Player player)
+			{
+				setKiller(player);
+			}
 		}
 		else
 		{
 			dmg = DamageSource.builder(DamageType.GENERIC).build();
-			msg = getName() + " got killed";
 		}
 
 		this.health = 0;
+		Component deathMessage = getCombatTracker().getDeathMessage();
 
 		List<ItemStack> drops = new ArrayList<>(Arrays.asList(getInventory().getContents()));
-		PlayerDeathEvent event = new PlayerDeathEvent(this, dmg, drops, 0, msg);
+		PlayerDeathEvent event = new PlayerDeathEvent(this, dmg, drops, 0, deathMessage, true);
 		if (!event.callEvent())
 		{
 			setKiller(null);
