@@ -43,6 +43,14 @@ import java.util.logging.Logger;
 
 /**
  * Mock implementation of a {@link BukkitScheduler}.
+ * <p>
+ * Asynchronous tasks scheduled with {@link #runTaskAsynchronously}, {@link #runTaskLaterAsynchronously} or
+ * {@link #runTaskTimerAsynchronously} are queued until their scheduled tick is processed by {@link #performOneTick()}
+ * or {@link #performTicks(long)}. When a task is due, it is submitted to a cached thread pool and runs on a worker
+ * thread concurrently with later ticks. Delays and periods below one tick are raised to one tick. Use
+ * {@link #waitAsyncTasksFinished()} or {@link #shutdown()} before asserting results from asynchronous tasks.
+ * <p>
+ * Asynchronous events scheduled with {@link #executeAsyncEvent} use a separate cached thread pool.
  */
 public class BukkitSchedulerMock implements BukkitScheduler
 {
@@ -555,12 +563,20 @@ public class BukkitSchedulerMock implements BukkitScheduler
 		return Collections.unmodifiableList(pendingTasks);
 	}
 
+	/**
+	 * Schedules the task to run asynchronously on the next tick. The task is submitted to the thread pool when that
+	 * tick is processed.
+	 */
 	@Override
 	public @NotNull BukkitTask runTaskAsynchronously(@NotNull Plugin plugin, @NotNull Runnable task)
 	{
 		return runTaskLaterAsynchronously(plugin, task, 1);
 	}
 
+	/**
+	 * Schedules the task to run asynchronously on the next tick. The task is submitted to the thread pool when that
+	 * tick is processed.
+	 */
 	@Override
 	public @NotNull BukkitTask runTaskAsynchronously(@NotNull Plugin plugin, @NotNull BukkitRunnable task)
 	{
@@ -573,6 +589,10 @@ public class BukkitSchedulerMock implements BukkitScheduler
 		return runTaskLater(plugin, (Runnable) task, delay);
 	}
 
+	/**
+	 * Schedules the task to run asynchronously after at least one tick. The task is submitted to the thread pool when
+	 * its scheduled tick is processed.
+	 */
 	@Override
 	public @NotNull BukkitTask runTaskLaterAsynchronously(@NotNull Plugin plugin, @NotNull Runnable task, long delay)
 	{
@@ -592,6 +612,10 @@ public class BukkitSchedulerMock implements BukkitScheduler
 		return runTaskLaterAsynchronously(plugin, (Runnable) task, delay);
 	}
 
+	/**
+	 * Schedules the task to run asynchronously after at least one tick and then every at least one tick. Each run is
+	 * submitted to the thread pool when its scheduled tick is processed.
+	 */
 	@Override
 	public @NotNull BukkitTask runTaskTimerAsynchronously(@NotNull Plugin plugin, @NotNull Runnable task, long delay, long period)
 	{
@@ -618,6 +642,10 @@ public class BukkitSchedulerMock implements BukkitScheduler
 		runTaskLater(plugin, task, 0L);
 	}
 
+	/**
+	 * Schedules the task to run asynchronously on the next tick. The task is submitted to the thread pool when that
+	 * tick is processed.
+	 */
 	@Override
 	public void runTaskAsynchronously(@NotNull Plugin plugin, @NotNull Consumer<? super BukkitTask> task)
 	{
@@ -635,6 +663,10 @@ public class BukkitSchedulerMock implements BukkitScheduler
 		}
 	}
 
+	/**
+	 * Schedules the task to run asynchronously after at least one tick. The task is submitted to the thread pool when
+	 * its scheduled tick is processed.
+	 */
 	@Override
 	public void runTaskLaterAsynchronously(@NotNull Plugin plugin, @NotNull Consumer<? super BukkitTask> task, long delay)
 	{
@@ -658,6 +690,10 @@ public class BukkitSchedulerMock implements BukkitScheduler
 		}
 	}
 
+	/**
+	 * Schedules the task to run asynchronously after at least one tick and then every at least one tick. Each run is
+	 * submitted to the thread pool when its scheduled tick is processed.
+	 */
 	@Override
 	public void runTaskTimerAsynchronously(@NotNull Plugin plugin, @NotNull Consumer<? super BukkitTask> task, long delay, long period)
 	{
